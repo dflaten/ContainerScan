@@ -310,6 +310,18 @@ Backend type/import sanity:
 make backend-compile
 ```
 
+Backend static type checking:
+
+```bash
+make backend-typecheck
+```
+
+Run backend lint, type checks, and tests together:
+
+```bash
+make backend-check
+```
+
 Frontend production build:
 
 ```bash

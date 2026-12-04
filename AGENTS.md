@@ -22,7 +22,9 @@ make dev-build         # start the development stack
 make dev-down          # stop the development stack
 make migrate           # apply database migrations
 make backend-lint      # ruff checks
+make backend-typecheck # ty type checks
 make backend-test      # backend tests
+make backend-check     # backend lint, type, and test checks
 make frontend-test     # frontend tests (single run)
 make frontend-build    # frontend production build
 make test              # backend and frontend tests

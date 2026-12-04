@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/colors", tags=["colors"])
 @router.get("", response_model=list[ColorRead])
 def list_colors(session: Session = Depends(get_db_session)) -> list[Color]:
     """List all color options sorted by name."""
-    return session.execute(select(Color).order_by(Color.name.asc())).scalars().all()
+    return list(session.execute(select(Color).order_by(Color.name.asc())).scalars().all())
 
 
 @router.post("", response_model=ColorRead, status_code=status.HTTP_201_CREATED)

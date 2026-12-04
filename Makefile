@@ -2,7 +2,7 @@ COMPOSE := docker compose -f docker-compose.yml -f docker-compose.dev.yml
 NCU_VERSION ?= 23.1.1
 NCU := npx --yes npm-check-updates@$(NCU_VERSION)
 
-.PHONY: help setup dev-up dev-build dev-down dev-reset logs ps migrate migrate-status migrate-revision seed-dev backend-lint backend-compile backend-test frontend-build frontend-test test deps-outdated update-deps update-deps-major check-stack
+.PHONY: help setup dev-up dev-build dev-down dev-reset logs ps migrate migrate-status migrate-revision seed-dev backend-lint backend-compile backend-typecheck backend-test backend-check frontend-build frontend-test test deps-outdated update-deps update-deps-major check-stack
 
 help:
 	@printf '%s\n' \
@@ -20,7 +20,9 @@ help:
 		'  make seed-dev          Seed the development database with sample records' \
 		'  make backend-lint      Run backend lint checks' \
 		'  make backend-compile   Run backend import/compile checks' \
+		'  make backend-typecheck Run backend type checks with ty' \
 		'  make backend-test      Run backend tests' \
+		'  make backend-check     Run backend lint, type, and test checks' \
 		'  make frontend-build    Run the frontend production build' \
 		'  make frontend-test     Run frontend tests' \
 		'  make test              Run backend and frontend tests' \
@@ -84,8 +86,13 @@ backend-lint:
 backend-compile:
 	cd backend && uv run python -m py_compile main.py config.py database.py models.py alembic/env.py
 
+backend-typecheck:
+	cd backend && uv run ty check
+
 backend-test:
 	cd backend && uv run pytest
+
+backend-check: backend-lint backend-typecheck backend-test
 
 frontend-build:
 	cd frontend && npm run build

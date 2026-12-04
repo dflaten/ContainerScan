@@ -24,7 +24,7 @@ def list_rooms(session: Session = Depends(get_db_session)) -> list[Room]:
     Returns:
         list[Room]: All persisted rooms in ascending name order.
     """
-    return session.execute(select(Room).order_by(Room.name.asc())).scalars().all()
+    return list(session.execute(select(Room).order_by(Room.name.asc())).scalars().all())
 
 
 @router.post("", response_model=RoomRead, status_code=status.HTTP_201_CREATED)
