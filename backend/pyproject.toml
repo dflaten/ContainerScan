@@ -17,8 +17,32 @@ dependencies = [
 dev = [
   "pytest>=9.0,<10.0",
   "ruff>=0.11,<1.0",
-  "ty>=0.0.1a16",
+  "ty>=1.1,<2.0",
 ]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+# Tests use intentionally duck-typed fake sessions and uploads, so they are kept
+# out of the type-check scope instead of forcing nominal SQLAlchemy types on them.
+include = [
+  "main.py",
+  "config.py",
+  "database.py",
+  "models.py",
+  "schemas.py",
+  "routers",
+  "utils",
+  "alembic",
+  "scripts",
+]
+exclude = [".venv", "**/__pycache__", ".pytest_cache", ".ruff_cache"]
+respect-ignore-files = true
+
+[tool.ty.terminal]
+output-format = "full"
+error-on-warning = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

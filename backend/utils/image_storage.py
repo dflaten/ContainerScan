@@ -3,7 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 import uuid
 
-from fastapi import HTTPException, UploadFile, status
+from fastapi import HTTPException, status
+from starlette.datastructures import UploadFile
 
 
 _CONTENT_TYPE_TO_EXTENSION = {

@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 from io import BytesIO
+from typing import TYPE_CHECKING
 import uuid
 
 from config import get_settings
+
+if TYPE_CHECKING:
+    from PIL import ImageDraw, ImageFont
 
 
 def build_scan_url(container_id: uuid.UUID) -> str:
@@ -85,7 +89,7 @@ def render_qr_code_png(*, container_id: uuid.UUID, size: int = 420) -> bytes:
     return buffer.getvalue()
 
 
-def _load_font(*, size: int, bold: bool) -> object:
+def _load_font(*, size: int, bold: bool) -> ImageFont.BaseImageFont:
     """Load a bundled TrueType font when available, otherwise fall back."""
     from PIL import ImageFont
 
@@ -119,7 +123,13 @@ def _pick_text_colour(colour: str) -> str:
     return "#111111" if luminance >= 160 else "#FFFFFF"
 
 
-def _fit_text(draw: object, text: str, font: object, *, max_width: int) -> str:
+def _fit_text(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.BaseImageFont,
+    *,
+    max_width: int,
+) -> str:
     """Trim long text to fit within the available label width."""
     candidate = " ".join(text.split()) or "Unnamed Container"
     if draw.textbbox((0, 0), candidate, font=font)[2] <= max_width:

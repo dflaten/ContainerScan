@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from starlette.datastructures import UploadFile as StarletteUploadFile
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -25,15 +25,15 @@ async def upload_container_images_endpoint(
 ) -> list[Image]:
     """Parse a multipart upload request and store container images."""
     form = await request.form()
-    images = form.getlist("images")
-    captions = form.getlist("captions")
+    images = _extract_upload_files(form.getlist("images"))
+    captions = _extract_caption_values(form.getlist("captions"))
     return await upload_container_images(container_id, session=session, images=images, captions=captions)
 
 
 async def upload_container_images(
     container_id: uuid.UUID,
     session: Session,
-    images: list[UploadFile | StarletteUploadFile],
+    images: list[StarletteUploadFile],
     captions: list[str] | None,
 ) -> list[Image]:
     """Upload one or more images for a container.
@@ -45,8 +45,6 @@ async def upload_container_images(
     container = session.get(Container, container_id)
     if container is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Container not found.")
-    if any(not isinstance(image, StarletteUploadFile) for image in images):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid image upload payload.")
     if not images:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="At least one image is required.")
 
@@ -155,6 +153,32 @@ def _get_image_or_404(session: Session, image_id: uuid.UUID) -> Image:
     if image is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found.")
     return image
+
+
+def _extract_upload_files(values: list[StarletteUploadFile | str]) -> list[StarletteUploadFile]:
+    """Narrow multipart form values to file uploads."""
+    uploads: list[StarletteUploadFile] = []
+    for value in values:
+        if not isinstance(value, StarletteUploadFile):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image upload payload.",
+            )
+        uploads.append(value)
+    return uploads
+
+
+def _extract_caption_values(values: list[StarletteUploadFile | str]) -> list[str]:
+    """Narrow multipart form values to caption strings."""
+    captions: list[str] = []
+    for value in values:
+        if not isinstance(value, str):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image upload payload.",
+            )
+        captions.append(value)
+    return captions
 
 
 def _normalize_captions(captions: list[str] | None, expected_count: int) -> list[str | None]:

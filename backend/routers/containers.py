@@ -48,7 +48,7 @@ def list_containers(
         tag_id=tag_id or label_id,
         code=normalized_code,
     )
-    return session.execute(statement).scalars().all()
+    return list(session.execute(statement).scalars().all())
 
 
 @router.post("", response_model=ContainerRead, status_code=status.HTTP_201_CREATED)
@@ -62,7 +62,7 @@ def create_container(payload: ContainerCreate, session: Session = Depends(get_db
     Returns:
         Container: The newly created container record.
     """
-    _ensure_room_and_tags_exist(session, room_id=payload.room_id, tag_ids=payload.tag_ids)
+    tags = _ensure_room_and_tags_exist(session, room_id=payload.room_id, tag_ids=payload.tag_ids)
     code = generate_unique_container_code(session)
     primary_tag_id = payload.tag_ids[0] if payload.tag_ids else None
 
@@ -74,8 +74,8 @@ def create_container(payload: ContainerCreate, session: Session = Depends(get_db
         room_id=payload.room_id,
         label_id=primary_tag_id,
     )
-    if payload.tag_ids:
-        container.tags = [session.get(Label, tag_id) for tag_id in payload.tag_ids]
+    if tags:
+        container.tags = tags
     session.add(container)
     _commit_or_raise_conflict(session)
     session.refresh(container)
@@ -193,14 +193,14 @@ def update_container(
         Container: The updated container record.
     """
     container = _get_container_or_404(session, container_id)
-    _ensure_room_and_tags_exist(session, room_id=payload.room_id, tag_ids=payload.tag_ids)
+    tags = _ensure_room_and_tags_exist(session, room_id=payload.room_id, tag_ids=payload.tag_ids)
 
     container.name = payload.name
     container.description = payload.description
     container.colour = payload.colour
     container.room_id = payload.room_id
     container.label_id = payload.tag_ids[0] if payload.tag_ids else None
-    container.tags = [session.get(Label, tag_id) for tag_id in payload.tag_ids]
+    container.tags = tags
 
     _commit_or_raise_conflict(session)
     session.refresh(container)
@@ -317,22 +317,29 @@ def _ensure_room_and_tags_exist(
     *,
     room_id: uuid.UUID | None,
     tag_ids: list[uuid.UUID],
-) -> None:
-    """Validate that referenced room and tag records exist.
+) -> list[Label]:
+    """Validate that referenced room and tag records exist and load the tags.
 
     Args:
         session: Active database session to query.
         room_id: Identifier of the required room.
         tag_ids: Identifiers of the required tags.
 
+    Returns:
+        list[Label]: The persisted tags in the requested order.
+
     Raises:
         HTTPException: If either referenced record does not exist.
     """
     if room_id is not None and session.get(Room, room_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found.")
+    tags: list[Label] = []
     for tag_id in tag_ids:
-        if session.get(Label, tag_id) is None:
+        tag = session.get(Label, tag_id)
+        if tag is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tag not found.")
+        tags.append(tag)
+    return tags
 
 
 def _normalize_optional_text(value: str | None) -> str | None:

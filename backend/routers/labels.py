@@ -24,7 +24,7 @@ def list_tags(session: Session = Depends(get_db_session)) -> list[Label]:
     Returns:
         list[Label]: All persisted tags in ascending name order.
     """
-    return session.execute(select(Label).order_by(Label.name.asc())).scalars().all()
+    return list(session.execute(select(Label).order_by(Label.name.asc())).scalars().all())
 
 
 @router.post("/api/tags", response_model=TagRead, status_code=status.HTTP_201_CREATED)
