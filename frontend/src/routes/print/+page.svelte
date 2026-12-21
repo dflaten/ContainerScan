@@ -1,4 +1,6 @@
 <script>
+  import { onMount } from 'svelte';
+
   export let form;
   export let data;
 
@@ -18,6 +20,35 @@
     return containers.length === 0 ? [] : [containers.slice(0, LABELS_PER_PAGE)];
   }
 
+  function waitForQrImages() {
+    const images = Array.from(document.querySelectorAll('.print-tile-qr img'));
+
+    return Promise.all(
+      images.map((image) => {
+        if (image.complete) {
+          return Promise.resolve();
+        }
+
+        return new Promise((resolve) => {
+          image.addEventListener('load', resolve, { once: true });
+          image.addEventListener('error', resolve, { once: true });
+        });
+      })
+    );
+  }
+
+  onMount(() => {
+    if (!data.autoPrint || typeof window === 'undefined') {
+      return;
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete('print');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}`);
+
+    waitForQrImages().then(() => window.print());
+  });
+
   $: selectedPages = chunkContainers(data.selectedContainers);
 </script>
 
@@ -25,28 +56,30 @@
   <title>HomeIndex | Print Labels</title>
 </svelte:head>
 
-<section class="hero-panel print-toolbar">
-  <span class="eyebrow">Print</span>
-  <p>
-    Generate one brand-new sheet of six QR labels, review the preview, then create and print it
-    on a letter-sized page with cutting space between each label.
-  </p>
+{#if data.selectedContainers.length === 0}
+  <section class="hero-panel print-toolbar">
+    <span class="eyebrow">Print</span>
+    <p>
+      Generate one brand-new sheet of six QR labels, review the preview, then print it on a
+      letter-sized page with cutting space between each label. Printing saves the new labels first.
+    </p>
 
-  <div class="print-action-layout">
-    <article class="print-action-card">
-      <span class="eyebrow">New Labels</span>
-      <h2>Fill one fresh sheet</h2>
-      <p>Preview a full page of brand-new labels, then confirm them into saved containers.</p>
-      <div class="print-action-buttons">
-        <form method="POST" action="?/previewFullSheet">
-          <button class="print-action-button print-action-button-primary" type="submit">
-            Preview New Full Sheet
-          </button>
-        </form>
-      </div>
-    </article>
-  </div>
-</section>
+    <div class="print-action-layout">
+      <article class="print-action-card">
+        <span class="eyebrow">New Labels</span>
+        <h2>Fill one fresh sheet</h2>
+        <p>Preview a full page of brand-new labels, then print the sheet to save them as containers.</p>
+        <div class="print-action-buttons">
+          <form method="POST" action="?/previewFullSheet">
+            <button class="print-action-button print-action-button-primary" type="submit">
+              Preview New Full Sheet
+            </button>
+          </form>
+        </div>
+      </article>
+    </div>
+  </section>
+{/if}
 
 {#if data.printError}
   <section class="panel">
@@ -76,7 +109,7 @@
   {#if form?.createFullSheetError}
     <section class="panel">
       <div class="diagnostics">
-        <h2>Could not create full sheet</h2>
+        <h2>Could not save sheet</h2>
         <p>{form.createFullSheetError}</p>
       </div>
     </section>
@@ -90,15 +123,12 @@
     </section>
   {/if}
 
-  <section class="panel print-sheet-panel">
+  {#if data.selectedContainers.length > 0}
+    <section class="panel print-sheet-panel">
       <div class="panel-heading print-toolbar">
         <span class="eyebrow">New Sheet</span>
         <h2>
-          {#if data.selectedContainers.length === 0}
-            Preview one fresh page of labels
-          {:else}
-            {data.selectedContainers.length} new label{data.selectedContainers.length === 1 ? '' : 's'} ready for one sheet
-          {/if}
+          {data.selectedContainers.length} new label{data.selectedContainers.length === 1 ? '' : 's'} ready for one sheet
         </h2>
         {#if data.savedSheet}
           <p>
@@ -107,7 +137,7 @@
           </p>
         {:else if data.draftSheet}
           <p>
-            Draft preview only. These labels are not saved until you click Create Full Sheet.
+            Draft preview only. Click Print This Sheet to save these labels and open the print dialog.
           </p>
         {:else}
           <p>Generate a new six-label sheet, review the preview, then create and print it.</p>
@@ -116,7 +146,7 @@
 
       <div class="notice-banner print-spec-banner">
         {#if data.draftSheet}
-          Draft full-sheet preview. Confirm with Create Full Sheet to generate and save {LABELS_PER_PAGE} new labels.
+          Draft full-sheet preview. Printing this sheet will save {LABELS_PER_PAGE} new labels first.
         {:else if data.savedSheet}
           Saved sheet ready to print. This page shows one 2 by 3 sheet of QR labels.
         {:else}
@@ -128,72 +158,59 @@
         For clean output, disable browser headers and footers in the print dialog before printing.
       </div>
 
-      {#if data.selectedContainers.length === 0}
-        <div class="empty-state">
-          <h3>No draft sheet yet.</h3>
-          <p>Use Preview New Full Sheet above to generate a brand-new page of labels before printing.</p>
-        </div>
-      {:else}
-        <div class="print-sheet-pages" aria-label="Printable label sheet">
-          {#each selectedPages as page, pageIndex}
-            <section class="print-page">
-              <div class="print-page-meta">
-                <strong>Sheet {pageIndex + 1}</strong>
-                <span>
-                  Up to {LABELS_PER_PAGE} labels per sheet, {LABELS_PER_ROW} across and {ROWS_PER_PAGE} down
-                </span>
-              </div>
-
-              <div class="print-sheet">
-                {#each page as container}
-                  <article class="print-tile" style="--print-tile-colour: #FFFFFF;">
-                    <header class="print-tile-header">
-                      <span class="print-tile-code">{container.code}</span>
-                    </header>
-                    <div class="print-tile-qr">
-                      <img
-                        src={qrSrcFor(container)}
-                        alt={`QR label for ${container.code}`}
-                      />
-                    </div>
-                  </article>
-                {/each}
-              </div>
-            </section>
-          {/each}
-        </div>
-
+      <div class="print-preview-actions">
         {#if data.draftSheet}
-          <div class="print-preview-actions">
-            <form method="POST" action="?/createFullSheet">
-              {#each data.draftSheet.containers as container}
-                <input type="hidden" name="draft_id" value={container.id} />
-                <input type="hidden" name="draft_code" value={container.code} />
-              {/each}
-              <button class="print-action-button print-action-button-accent" type="submit">
-                Create Full Sheet
-              </button>
-            </form>
-            <button
-              class="print-action-button print-action-button-ghost"
-              type="button"
-              on:click={printLabels}
-              disabled={data.selectedContainers.length === 0}
-            >
+          <form method="POST" action="?/createFullSheet">
+            {#each data.draftSheet.containers as container}
+              <input type="hidden" name="draft_id" value={container.id} />
+              <input type="hidden" name="draft_code" value={container.code} />
+            {/each}
+            <button class="print-action-button print-action-button-accent" type="submit">
               Print This Sheet
             </button>
-          </div>
-        {:else if data.selectedContainers.length > 0}
-          <div class="print-preview-actions">
-            <button
-              class="print-action-button print-action-button-ghost"
-              type="button"
-              on:click={printLabels}
-            >
-              Print This Sheet
-            </button>
-          </div>
+          </form>
+          <a class="print-action-button print-action-button-ghost" href="/print">
+            Cancel
+          </a>
+        {:else}
+          <button
+            class="print-action-button print-action-button-ghost"
+            type="button"
+            on:click={printLabels}
+          >
+            Print This Sheet
+          </button>
         {/if}
-      {/if}
-  </section>
+      </div>
+
+      <div class="print-sheet-pages" aria-label="Printable label sheet">
+        {#each selectedPages as page, pageIndex}
+          <section class="print-page">
+            <div class="print-page-meta">
+              <strong>Sheet {pageIndex + 1}</strong>
+              <span>
+                Up to {LABELS_PER_PAGE} labels per sheet, {LABELS_PER_ROW} across and {ROWS_PER_PAGE} down
+              </span>
+            </div>
+
+            <div class="print-sheet">
+              {#each page as container}
+                <article class="print-tile" style="--print-tile-colour: #FFFFFF;">
+                  <header class="print-tile-header">
+                    <span class="print-tile-code">{container.code}</span>
+                  </header>
+                  <div class="print-tile-qr">
+                    <img
+                      src={qrSrcFor(container)}
+                      alt={`QR label for ${container.code}`}
+                    />
+                  </div>
+                </article>
+              {/each}
+            </div>
+          </section>
+        {/each}
+      </div>
+    </section>
+  {/if}
 {/if}

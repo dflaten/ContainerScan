@@ -31,6 +31,7 @@ export async function load({ fetch, url }) {
   const qrImageUrls = await buildQrImageUrls(fetch, internalApiBaseUrl, selectedContainers);
 
   return {
+    autoPrint: url.searchParams.get('print') === '1',
     createdFullSheet: url.searchParams.get('generated') === '1',
     draftSheet,
     missingEmptyLabelsNotice: url.searchParams.get('missingEmptyLabels') === '1',
@@ -96,7 +97,7 @@ export const actions = {
       });
     }
 
-    throw redirect(303, `/print?sheet=${result.data.id}&generated=1`);
+    throw redirect(303, `/print?sheet=${result.data.id}&generated=1&print=1`);
   }
 };
 
