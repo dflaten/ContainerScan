@@ -1,9 +1,9 @@
 # Agent Notes
 
-ContainerScan is a LAN-only web app for labeling storage containers with QR
-codes. The backend is FastAPI + SQLAlchemy managed with `uv`; the frontend is
-SvelteKit managed with `npm`. The root `Makefile` is the canonical entry point
-for developer commands.
+ContainerScan (shown in the UI as **HomeIndex**) is a LAN-only web app for
+labeling storage containers with QR codes. The backend is FastAPI + SQLAlchemy
+managed with `uv`; the frontend is SvelteKit managed with `npm`. The root
+`Makefile` is the canonical entry point for developer commands.
 
 ## Layout
 
@@ -12,6 +12,8 @@ for developer commands.
 - `deploy/` - Nginx configuration
 - `docker-compose.yml` - production stack
 - `docker-compose.dev.yml` - development overrides
+- `DESIGN.md` - original design notes; some details predate later changes such
+  as tags, colours, and print sheets
 
 ## Common Commands
 
@@ -21,6 +23,9 @@ make setup             # install local backend and frontend dependencies
 make dev-build         # start the development stack
 make dev-down          # stop the development stack
 make migrate           # apply database migrations
+make migrate-status    # show the current migration version
+make migrate-revision MSG="name"  # create a new migration revision
+make seed-dev          # seed the development database with sample records
 make backend-lint      # ruff checks
 make backend-typecheck # ty type checks
 make backend-test      # backend tests
@@ -32,6 +37,20 @@ make test              # backend and frontend tests
 
 Run commands through `make` when a target exists. Do not add ad-hoc package
 manager invocations that duplicate a Makefile target.
+
+## Database Migrations
+
+Start the development stack first so PostgreSQL is available, then run
+migration commands in the backend container:
+
+- `make migrate` applies all revisions.
+- `make migrate-status` shows the current revision.
+- `make migrate-revision MSG="describe change"` creates a new revision after
+  model changes.
+- `make seed-dev` loads sample rooms, labels, and containers.
+
+The backend container also runs `alembic upgrade head` automatically during
+startup in the production Compose stack.
 
 ## Working in Worktrees
 
@@ -60,6 +79,21 @@ host ports, and named volumes are shared by every worktree.
 - A fresh worktree has no local `.venv` or `node_modules`. Run `make setup`
   before local lint, test, or build targets. Docker manages its own copies.
 - Keep `.env` local; it is gitignored.
+
+## Deployment
+
+Production deployment and service management are handled by the sibling
+[home-server-setup](https://github.com/dflaten/home-server-setup) repository.
+
+- `home-server-setup` holds the production `.env` and invokes this repository's
+  `docker-compose.yml` through `scripts/containerscan-compose.sh`.
+- Do not duplicate deployment configuration or the `home-server-setup/.env`
+  values here.
+- `CONTAINERSCAN_PUBLIC_BASE_URL` must match the durable LAN URL printed into
+  QR codes. Changing the hostname or port later leaves existing printed labels
+  pointing at the old address.
+- The production stack runs its own `docker-compose.yml`; do not use
+  `docker-compose.dev.yml` on the server.
 
 ## Updating Dependencies
 
@@ -115,3 +149,82 @@ when you intentionally want a different tool version:
 ```bash
 make update-deps NCU_VERSION=latest
 ```
+
+## Upgrading PostgreSQL
+
+PostgreSQL major versions are not data-compatible. A data directory created by
+an older major will not start on a newer one, so upgrading the `postgres` image
+requires moving the old data aside and restoring a logical dump into a fresh
+directory. These steps require the host-directory layout configured with
+`CONTAINERSCAN_DB_DATA_LOCATION` (`/srv/containerscan/postgres` in the examples
+in `.env.example`). If you run with the default named `db_data` volume instead,
+set `CONTAINERSCAN_DB_DATA_LOCATION` to a host directory before following them.
+Plan for downtime; the stack is stopped during the restore.
+
+1. Take a dump while the old database is still running. Run the steps in the
+   same shell session so `DUMP` stays set:
+
+   ```bash
+   sudo mkdir -p /srv/containerscan/backups
+   sudo chown "$(id -u):$(id -g)" /srv/containerscan/backups
+   DUMP=/srv/containerscan/backups/containerscan-16-$(date +%F).dump
+   docker compose exec -T db sh -c \
+     'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$DUMP"
+   ls -lh "$DUMP"
+   ```
+
+   The dump redirect runs as your user, so the backup directory must be
+   writable by you. Confirm the dump is non-empty before continuing.
+
+2. Stop the stack and move the old data directory out of the way:
+
+   ```bash
+   docker compose down
+   sudo mv /srv/containerscan/postgres /srv/containerscan/postgres-16
+   sudo mkdir -p /srv/containerscan/postgres
+   ```
+
+   PostgreSQL 18 and newer store data in a versioned subdirectory
+   (`19/docker`), so leave the new directory empty.
+
+3. Set the `db` service in `docker-compose.yml` to the new major
+   (`postgres:19-alpine` in this repository), then initialize the new cluster:
+
+   ```bash
+   docker compose up -d db
+   docker compose ps db
+   ```
+
+   For PostgreSQL 18 and newer the data volume must be mounted at
+   `/var/lib/postgresql`, not `/var/lib/postgresql/data`. This repository uses
+   the new path. Wait until the `db` service reports `healthy`.
+
+4. Restore the dump into the new cluster:
+
+   ```bash
+   docker compose exec -T db sh -c \
+     'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-privileges' \
+     < "$DUMP"
+   ```
+
+5. Start the rest of the stack and verify:
+
+   ```bash
+   docker compose up -d
+   docker compose ps
+   docker compose exec backend uv run alembic current
+   ```
+
+   The backend runs `alembic upgrade head` on startup, so the restored
+   `alembic_version` table should already be at `head`.
+
+6. Keep `/srv/containerscan/postgres-16` until you have confirmed the data is
+   intact. To roll back, stop the stack, move `postgres` to `postgres-19`, move
+   `postgres-16` back to `postgres`, revert the image tag to
+   `postgres:16-alpine` and the mount path to `/var/lib/postgresql/data`, and
+   start the stack again.
+
+If you use the default named `db_data` volume, the directory move in step 2 does
+not apply; switch `CONTAINERSCAN_DB_DATA_LOCATION` to a host directory before
+upgrading, or copy the volume content to a new volume mounted at
+`/var/lib/postgresql`. Do not point the new major at the old data directory.
