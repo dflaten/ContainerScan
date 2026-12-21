@@ -1642,7 +1642,12 @@ li {
 }
 
 .print-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   min-height: 3rem;
+  text-decoration: none;
   padding: 0.85rem 1.2rem;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -1708,13 +1713,27 @@ li {
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.9rem;
-  margin-top: 2.25rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid color-mix(in srgb, var(--cs-panel-border) 72%, white 28%);
+  margin-top: 0.25rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--cs-panel-border) 72%, white 28%);
 }
 
 .print-preview-actions form {
   margin: 0;
+}
+
+@media (max-width: 480px) {
+  .print-preview-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .print-preview-actions form,
+  .print-preview-actions .print-action-button {
+    width: 100%;
+  }
 }
 
 .print-page {
@@ -1743,14 +1762,13 @@ li {
 
 .print-sheet {
   display: grid;
-  column-gap: 0.5in;
-  row-gap: 0.55in;
-  grid-template-columns: repeat(2, 3in);
-  grid-auto-rows: 3in;
-  width: 7.25in;
+  gap: clamp(0.6rem, 3vw, 0.5in);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 6.5in);
+  max-width: 100%;
   justify-content: center;
   align-content: start;
-  padding: 0.18in 0;
+  padding: 0.25rem 0;
   box-sizing: border-box;
   margin: 0 auto;
 }
@@ -1758,10 +1776,12 @@ li {
 .print-tile {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 0.18in;
-  width: 3in;
-  height: 3in;
-  padding: 0.24in 0.2in;
+  gap: clamp(0.35rem, 2vw, 0.18in);
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: clamp(0.55rem, 3vw, 0.24in);
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 0;
   background: linear-gradient(
@@ -1781,7 +1801,7 @@ li {
 
 .print-tile-code {
   font-family: var(--heading-font-family);
-  font-size: 0.34in;
+  font-size: clamp(1.15rem, 6vw, 0.34in);
   font-weight: 800;
   letter-spacing: 0.14em;
 }
@@ -1790,15 +1810,19 @@ li {
   display: grid;
   place-items: center;
   align-self: center;
-  padding: 0.14in;
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(0.35rem, 2vw, 0.14in);
   border-radius: 0;
   background: rgba(255, 255, 255, 0.88);
 }
 
 .print-tile-qr img {
   display: block;
-  width: 1.82in;
-  max-width: 100%;
+  width: 100%;
+  max-width: 1.82in;
   height: auto;
 }
 
@@ -1931,9 +1955,36 @@ li {
     column-gap: 0.5in;
     row-gap: 0.55in;
     grid-template-columns: repeat(2, 3in);
+    grid-auto-rows: 3in;
     width: 7.25in;
     align-content: start;
     padding: 0.1in 0;
     margin: 0 auto;
+  }
+
+  .print-tile {
+    box-sizing: content-box;
+    width: 3in;
+    height: 3in;
+    aspect-ratio: auto;
+    gap: 0.18in;
+    padding: 0.24in 0.2in;
+  }
+
+  .print-tile-code {
+    font-size: 0.34in;
+  }
+
+  .print-tile-qr {
+    box-sizing: content-box;
+    justify-self: stretch;
+    width: auto;
+    min-width: auto;
+    padding: 0.14in;
+  }
+
+  .print-tile-qr img {
+    width: 1.82in;
+    max-width: 100%;
   }
 }
