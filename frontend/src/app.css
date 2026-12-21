@@ -9,7 +9,7 @@
   --cs-radius: 28px;
 }
 
-[data-theme='containerscan'] {
+[data-theme='homeindex'] {
   --base-font-color: #221b14;
   --base-font-color-dark: #f8f4ee;
   --base-font-family: Avenir, Montserrat, Corbel, 'URW Gothic', source-sans-pro, sans-serif;

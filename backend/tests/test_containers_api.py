@@ -83,7 +83,7 @@ class FakeSession:
             FakeResult: Fake scalar result rows matching the statement.
         """
         entity = statement.column_descriptions[0]["entity"]
-        filters = statement.get_execution_options().get("containerscan_filters", {})
+        filters = statement.get_execution_options().get("homeindex_filters", {})
         where_criteria = list(statement._where_criteria)
 
         if entity is Container:
@@ -625,8 +625,8 @@ def test_build_scan_url_uses_public_base_url_without_double_slashes() -> None:
     """Verify scan URLs are built from the configured LAN origin."""
     with patch(
         "utils.qr_labels.get_settings",
-        return_value=type("Settings", (), {"public_base_url": "http://containerscan.local/"})(),
+        return_value=type("Settings", (), {"public_base_url": "http://homeindex.local/"})(),
     ):
         scan_url = build_scan_url(uuid.UUID("12345678-1234-5678-1234-567812345678"))
 
-    assert scan_url == "http://containerscan.local/scan/12345678-1234-5678-1234-567812345678"
+    assert scan_url == "http://homeindex.local/scan/12345678-1234-5678-1234-567812345678"

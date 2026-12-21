@@ -15,7 +15,7 @@ function buildUrl(path, query = undefined, basePath = API_BASE_PATH) {
   const normalizedBasePath = isAbsoluteBasePath ? basePath.replace(/\/$/, '') : basePath;
   const url = isAbsoluteBasePath
     ? new URL(`${normalizedBasePath}${path}`)
-    : new URL(`${normalizedBasePath}${path}`, 'http://containerscan.local');
+    : new URL(`${normalizedBasePath}${path}`, 'http://homeindex.local');
 
   if (query !== undefined) {
     for (const [key, value] of Object.entries(query)) {

@@ -1,4 +1,4 @@
-# ContainerScan
+# HomeIndex
 
 A self-hosted, locally-run web service for managing QR codes linked to physical containers. Scan a QR code with any phone camera and instantly view the container's contents in a browser — no app required.
 
@@ -28,7 +28,7 @@ A self-hosted, locally-run web service for managing QR codes linked to physical 
 
 ## Overview
 
-**ContainerScan** lets you:
+**HomeIndex** lets you:
 
 - Generate and print QR codes before a container is fully documented
 - Each container is assigned a unique **4-character container code** displayed prominently on its label
@@ -41,7 +41,7 @@ A self-hosted, locally-run web service for managing QR codes linked to physical 
 - Scan a QR code with any device and view the container's contents via a mobile browser
 - Run everything locally on your LAN — no internet access required
 
-ContainerScan is intentionally LAN-only in its initial version: the frontend, API, and scan views are reachable only from the local network and are not intended to be exposed to the public internet.
+HomeIndex is intentionally LAN-only in its initial version: the frontend, API, and scan views are reachable only from the local network and are not intended to be exposed to the public internet.
 
 ---
 
@@ -53,7 +53,7 @@ This design document covers both the long-term target architecture and the curre
 - Early project commands may assume a developer machine, a checked-out repository, and direct use of Docker Compose, `uv`, npm, or Make targets.
 - The final **server/runtime workflow** is a separate concern and is intentionally deferred until the application features and deployment requirements are stable enough to justify hardening.
 - Production-style startup commands, service management, backup procedures, host setup steps, and repeatable LAN deployment instructions will be defined later as part of deployment-focused work, especially task `21` (**LAN Deployment Documentation**).
-- Until that later phase is complete, development commands should not be treated as the final operational contract for running ContainerScan on its target server.
+- Until that later phase is complete, development commands should not be treated as the final operational contract for running HomeIndex on its target server.
 
 ---
 
@@ -262,7 +262,7 @@ This design document covers both the long-term target architecture and the curre
 
 ### Creating a Container
 
-1. Open the admin UI at `http://containerscan.local` (or another LAN hostname mapped to the server)
+1. Open the admin UI at `http://homeindex.local` (or another LAN hostname mapped to the server)
 2. Click **Generate Label**
 3. Optionally enter a quick name, room, or colour label if those details are already known
 4. Click **Generate Container Label** — a unique container code is automatically assigned and stored immediately
@@ -304,7 +304,7 @@ This design document covers both the long-term target architecture and the curre
 ### Scanning a QR Code
 
 1. Point your phone camera at the QR code on the container
-2. Phone opens `http://containerscan.local/scan/{container-id}`
+2. Phone opens `http://homeindex.local/scan/{container-id}`
 3. Browser displays:
    - Container code and container name (with label colour as a header background)
    - Room location
@@ -318,7 +318,7 @@ This design document covers both the long-term target architecture and the curre
 Each QR code encodes a local URL:
 
 ```
-http://containerscan.local/scan/{container-uuid}
+http://homeindex.local/scan/{container-uuid}
 ```
 
 ### QR Label Layout
@@ -344,7 +344,7 @@ Each printed QR label is rendered as a tile with three visual layers:
 - The **container name** and **room** appear below the QR code
 - The code allows quick verbal or visual identification without scanning (e.g. "which box is this?" → "it's KX-B7")
 
-> **Important:** Use a stable LAN hostname for QR generation, such as `containerscan.local`, backed by a DHCP reservation or static lease on your router. Printed QR codes should point at a stable origin, not a development port.
+> **Important:** Use a stable LAN hostname for QR generation, such as `homeindex.local`, backed by a DHCP reservation or static lease on your router. Printed QR codes should point at a stable origin, not a development port.
 
 ---
 
@@ -404,18 +404,18 @@ services:
   db:
     image: postgres:19-alpine
     environment:
-      POSTGRES_DB: containerscan
-      POSTGRES_USER: cs_user
-      POSTGRES_PASSWORD: cs_pass
+      POSTGRES_DB: homeindex
+      POSTGRES_USER: homeindex
+      POSTGRES_PASSWORD: homeindex_pass
     volumes:
       - db_data:/var/lib/postgresql
 
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql://cs_user:cs_pass@db:5432/containerscan
+      DATABASE_URL: postgresql://homeindex:homeindex_pass@db:5432/homeindex
       IMAGE_STORAGE_PATH: /app/images
-      PUBLIC_BASE_URL: http://containerscan.local
+      PUBLIC_BASE_URL: http://homeindex.local
     volumes:
       - image_data:/app/images
     depends_on:
@@ -424,7 +424,7 @@ services:
   frontend:
     build: ./frontend
     environment:
-      ORIGIN: http://containerscan.local
+      ORIGIN: http://homeindex.local
       INTERNAL_API_URL: http://backend:8000
 
   nginx:
@@ -449,7 +449,7 @@ volumes:
 The tree below represents the intended project layout. As of `2026-05-06`, the repository includes the scaffold, backend foundation files, shared schemas, reference-data routers, QR and scan support, and the first set of admin frontend routes including the dashboard, container creation flow, and container detail/edit screen.
 
 ```
-containerscan/
+homeindex/
 ├── docker-compose.yml
 ├── backend/
 │   ├── Dockerfile
@@ -901,7 +901,7 @@ Responsible for making the system runnable in the target home-network environmen
 
 ## Assumptions & Constraints
 
-- Server has a **stable LAN hostname** (for example `containerscan.local`) backed by a DHCP reservation or static lease
+- Server has a **stable LAN hostname** (for example `homeindex.local`) backed by a DHCP reservation or static lease
 - All scanning devices are on the **same local network** (home Wi-Fi)
 - Images are stored on the **host filesystem** via a Docker volume — no cloud storage
 - No HTTPS required (LAN-only); can be added later via a self-signed cert if desired

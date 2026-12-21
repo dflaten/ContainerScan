@@ -1,7 +1,7 @@
 [project]
-name = "containerscan-backend"
+name = "homeindex-backend"
 version = "0.1.0"
-description = "Backend API for the ContainerScan LAN-only application."
+description = "Backend API for the HomeIndex LAN-only application."
 requires-python = ">=3.14"
 dependencies = [
   "alembic>=1.14,<2.0",

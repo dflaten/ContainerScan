@@ -1,4 +1,4 @@
-# ContainerScan
+# HomeIndex
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Docker%20Compose-2496ed" />
@@ -8,7 +8,7 @@
   <img alt="Tests" src="https://img.shields.io/badge/tests-pytest%20%2B%20vitest-16a34a" />
 </p>
 
-`ContainerScan` (shown in the UI as **HomeIndex**) is a self-hosted, LAN-only web app for labeling storage containers with QR codes and browsing their contents from a phone or desktop browser.
+`HomeIndex` is a self-hosted, LAN-only web app for labeling storage containers with QR codes and browsing their contents from a phone or desktop browser.
 
 Each container gets a permanent code and a printable QR label. Scan a label with any phone camera to open a mobile-friendly view of that container's room, tags, description, and photos — no app or internet access is required. Production deployment and service management are handled by [home-server-setup](https://github.com/dflaten/home-server-setup).
 
@@ -56,7 +56,7 @@ flowchart LR
 
 ## Status
 
-ContainerScan currently supports:
+HomeIndex currently supports:
 
 - Generating and printing new sheets of six QR labels, saving the containers before printing
 - Browsing a dashboard with full-text search, advanced room/tag filters, pending labels, and documented containers
@@ -66,15 +66,16 @@ ContainerScan currently supports:
 - Scanning a QR label to open the read-only mobile view with a link to edit container details
 - Looking up containers by their code
 
-ContainerScan is intentionally LAN-only and single-user: there is no authentication or HTTPS, and it should not be exposed to the public internet.
+HomeIndex is intentionally LAN-only and single-user: there is no authentication or HTTPS, and it should not be exposed to the public internet.
 
-Production deployment, environment configuration, and startup at boot are managed by [home-server-setup](https://github.com/dflaten/home-server-setup) through its `scripts/containerscan-compose.sh` launcher.
+Production deployment, environment configuration, and startup at boot are managed by [home-server-setup](https://github.com/dflaten/home-server-setup) through its `scripts/homeindex-compose.sh` launcher.
 
 ## Documentation
 
 - [Home server setup](https://github.com/dflaten/home-server-setup) — production deployment, environment configuration, and service management
 - [Agent and maintainer notes](AGENTS.md) — repository layout, development workflows, git worktrees, dependency updates, and database maintenance
 - [.env.example](.env.example) — runtime environment variables for standalone Compose runs
+- [Migration notes](AGENTS.md#migrating-from-containerscan) — upgrading an existing deployment from the previous name and configuration
 
 ## Development Setup
 
