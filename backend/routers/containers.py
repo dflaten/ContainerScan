@@ -302,7 +302,7 @@ def _build_container_list_statement(
         statement = statement.where(Container.code == code)
 
     return statement.execution_options(
-        containerscan_filters={
+        homeindex_filters={
             "search": search,
             "room_id": room_id,
             "tag_id": tag_id,

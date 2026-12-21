@@ -22,8 +22,8 @@ def get_settings() -> Settings:
     return Settings(
         database_url=os.getenv(
             "DATABASE_URL",
-            "postgresql+psycopg://cs_user:cs_pass@db:5432/containerscan",
+            "postgresql+psycopg://homeindex:homeindex_pass@db:5432/homeindex",
         ),
         image_storage_path=os.getenv("IMAGE_STORAGE_PATH", "/app/images"),
-        public_base_url=os.getenv("PUBLIC_BASE_URL", "http://containerscan.local"),
+        public_base_url=os.getenv("PUBLIC_BASE_URL", "http://homeindex.local"),
     )
