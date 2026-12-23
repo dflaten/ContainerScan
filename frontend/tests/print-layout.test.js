@@ -107,7 +107,6 @@ function printRule(selector) {
   return Object.assign({}, ...matchingRules.map((rule) => rule.declarations));
 }
 
-
 function screenRule(selector) {
   const matchingRules = screenRules.filter((rule) =>
     selectorsForRule(rule).includes(selector)
@@ -175,7 +174,7 @@ describe('print layout styles', () => {
     });
   });
 
-  test('keeps the original fixed-size label tile and QR dimensions', () => {
+  test('keeps the fixed-size label tile and QR dimensions', () => {
     expect(printRule('.print-tile')).toMatchObject({
       'box-sizing': 'border-box',
       width: '3in',
