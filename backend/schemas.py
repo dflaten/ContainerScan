@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class APIModel(BaseModel):
     """Base Pydantic model configured for ORM object serialization."""
@@ -144,68 +144,6 @@ class TagRead(APIModel):
     created_at: datetime
 
 
-TagBase = NamedResourceBase
-
-
-class ContainerCreate(ContainerColorMixin):
-    """Request schema for creating a container shell before documentation is complete."""
-
-    name: str | None = None
-    description: str = ""
-    color: str = "#3B82F6"
-    room_id: uuid.UUID | None = None
-    label_id: uuid.UUID | None = None
-    tag_ids: list[uuid.UUID] = Field(default_factory=list)
-
-    @field_validator("name")
-    @classmethod
-    def normalize_optional_name(cls, value: str | None) -> str | None:
-        """Trim an optional container name and collapse blanks to `None`.
-
-        Args:
-            value: Raw optional name value from the request payload.
-
-        Returns:
-            str | None: The trimmed name value, or `None` when left blank.
-        """
-        if value is None:
-            return None
-        normalized = value.strip()
-        return normalized or None
-
-    @field_validator("description")
-    @classmethod
-    def normalize_description(cls, value: str) -> str:
-        """Trim container description text.
-
-        Args:
-            value: Raw description value from the request payload.
-
-        Returns:
-            str: The trimmed description string.
-        """
-        return value.strip()
-
-    @field_validator("color")
-    @classmethod
-    def normalize_container_color(cls, value: str) -> str:
-        """Normalize and validate the single container color choice."""
-        return ContainerColorMixin.validate_color(value)
-
-    @field_validator("tag_ids")
-    @classmethod
-    def normalize_tag_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
-        """Drop duplicate tag ids while preserving order."""
-        return list(dict.fromkeys(value))
-
-    @model_validator(mode="after")
-    def merge_legacy_label_id(self) -> "ContainerCreate":
-        """Treat a legacy single label id as the first tag when no tags were provided."""
-        if not self.tag_ids and self.label_id is not None:
-            self.tag_ids = [self.label_id]
-        return self
-
-
 class ContainerUpdate(ContainerColorMixin):
     """Request schema for updating mutable container metadata."""
 
@@ -213,7 +151,6 @@ class ContainerUpdate(ContainerColorMixin):
     description: str = ""
     color: str = "#3B82F6"
     room_id: uuid.UUID | None = None
-    label_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
 
     @field_validator("name")
@@ -242,13 +179,6 @@ class ContainerUpdate(ContainerColorMixin):
     def normalize_update_tag_ids(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
         """Drop duplicate tag ids while preserving order."""
         return list(dict.fromkeys(value))
-
-    @model_validator(mode="after")
-    def merge_legacy_update_label_id(self) -> "ContainerUpdate":
-        """Treat a legacy single label id as the first tag when no tags were provided."""
-        if not self.tag_ids and self.label_id is not None:
-            self.tag_ids = [self.label_id]
-        return self
 
 
 class ImageRead(APIModel):
@@ -292,7 +222,6 @@ class ContainerRead(APIModel):
     description: str
     color: str
     room_id: uuid.UUID | None
-    label_id: uuid.UUID | None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
     tags: list[TagRead] = Field(default_factory=list)
     created_at: datetime
@@ -308,7 +237,6 @@ class PrintSheetContainerRead(APIModel):
     name: str
     color: str
     room_id: uuid.UUID | None
-    label_id: uuid.UUID | None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
@@ -328,7 +256,6 @@ class DraftPrintLabelRead(BaseModel):
     name: str
     color: str = "#3B82F6"
     room_id: uuid.UUID | None = None
-    label_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
@@ -388,6 +315,5 @@ class ScanContainerRead(APIModel):
     description: str
     color: str
     room: ScanRoomRead | None
-    label: ScanTagRead | None
     tags: list[ScanTagRead] = Field(default_factory=list)
     images: list[ImageRead] = Field(default_factory=list)

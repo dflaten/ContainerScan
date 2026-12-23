@@ -63,11 +63,6 @@
     }, 250);
   }
 
-  function handleFilterChange() {
-    clearTimeout(searchTimer);
-    applyFilters();
-  }
-
   $: if (
     data.filters.search !== lastSyncedFilters.search
   ) {

@@ -31,7 +31,6 @@ function buildContainer(overrides = {}) {
     description: 'Camping gear',
     color: '#3B82F6',
     room_id: 'room-1',
-    label_id: 'label-1',
     tag_ids: ['label-1'],
     tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
     images: [

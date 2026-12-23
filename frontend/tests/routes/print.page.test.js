@@ -9,7 +9,6 @@ function buildContainer(overrides = {}) {
     code: 'AA-11',
     name: 'Garage Box 3',
     room_id: 'room-1',
-    label_id: 'label-1',
     ...overrides
   };
 }
