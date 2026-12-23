@@ -119,6 +119,15 @@ export function createApi(fetchFn, config = {}) {
         body: JSON.stringify(payload)
       }));
     },
+    updateRoom(roomId, payload) {
+      return requestJson(fetchFn, `/rooms/${roomId}`, createRequestOptions({
+        method: 'PUT',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }));
+    },
     deleteRoom(roomId) {
       return requestJson(fetchFn, `/rooms/${roomId}`, createRequestOptions({
         method: 'DELETE'
@@ -127,6 +136,15 @@ export function createApi(fetchFn, config = {}) {
     createColor(payload) {
       return requestJson(fetchFn, '/colors', createRequestOptions({
         method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }));
+    },
+    updateColor(colorId, payload) {
+      return requestJson(fetchFn, `/colors/${colorId}`, createRequestOptions({
+        method: 'PUT',
         headers: {
           'content-type': 'application/json'
         },
@@ -144,6 +162,15 @@ export function createApi(fetchFn, config = {}) {
     createTag(payload) {
       return requestJson(fetchFn, '/tags', createRequestOptions({
         method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }));
+    },
+    updateTag(tagId, payload) {
+      return requestJson(fetchFn, `/tags/${tagId}`, createRequestOptions({
+        method: 'PUT',
         headers: {
           'content-type': 'application/json'
         },
