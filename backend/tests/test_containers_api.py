@@ -235,7 +235,7 @@ def _build_room(*, name: str) -> Room:
     return Room(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
-def _build_label(*, name: str, colour: str | None = None) -> Label:
+def _build_label(*, name: str, color: str | None = None) -> Label:
     """Build a label fixture object for unit tests.
 
     Args:
@@ -256,7 +256,7 @@ def _build_container(
     name: str,
     room_id: uuid.UUID | None,
     label_id: uuid.UUID | None,
-    colour: str = "#3B82F6",
+    color: str = "#3B82F6",
     created_at: datetime | None = None,
     description: str = "",
 ) -> Container:
@@ -279,7 +279,7 @@ def _build_container(
         code=code,
         name=name,
         description=description,
-        colour=colour,
+        color=color,
         room_id=room_id,
         label_id=label_id,
         created_at=timestamp,
@@ -316,8 +316,8 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
     """Verify container CRUD behavior, label-first creation, FK validation, and image metadata handling."""
     room = _build_room(name="Garage")
     next_room = _build_room(name="Attic")
-    label = _build_label(name="Tools", colour="#AABBCC")
-    next_label = _build_label(name="Seasonal", colour="#112233")
+    label = _build_label(name="Tools", color="#AABBCC")
+    next_label = _build_label(name="Seasonal", color="#112233")
     older = datetime.now(timezone.utc) - timedelta(days=1)
     newer = datetime.now(timezone.utc)
 
@@ -374,7 +374,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
     assert created.code == "BC-23"
     assert created.name == "Camping Bin"
     assert created.description == "tent stakes and lanterns"
-    assert created.colour == "#3B82F6"
+    assert created.color == "#3B82F6"
     assert session.containers[created.id].room_id == next_room.id
 
     with patch("routers.containers.generate_unique_container_code", return_value="LM-44"):
@@ -391,7 +391,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
     assert shell_container.code == "LM-44"
     assert shell_container.name == "Container LM-44"
     assert shell_container.description == ""
-    assert shell_container.colour == "#3B82F6"
+    assert shell_container.color == "#3B82F6"
     assert shell_container.room_id is None
     assert shell_container.label_id is None
 
@@ -400,7 +400,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
         ContainerUpdate(
             name=" Garage Tools ",
             description=" drills and screws ",
-            colour="#EF4444",
+            color="#EF4444",
             room_id=next_room.id,
             label_id=next_label.id,
         ),
@@ -408,7 +408,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
     )
     assert updated.name == "Garage Tools"
     assert updated.description == "drills and screws"
-    assert updated.colour == "#EF4444"
+    assert updated.color == "#EF4444"
     assert updated.room_id == next_room.id
     assert updated.code == "AA-11"
 
@@ -422,7 +422,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
             ContainerCreate(
                 name="Missing Room",
                 description="",
-                colour="#3B82F6",
+                color="#3B82F6",
                 room_id=uuid.uuid4(),
                 label_id=label.id,
             ),
@@ -440,7 +440,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
             ContainerUpdate(
                 name="Missing Label",
                 description="",
-                colour="#3B82F6",
+                color="#3B82F6",
                 room_id=room.id,
                 label_id=uuid.uuid4(),
             ),
@@ -456,7 +456,7 @@ def test_container_crud_endpoints_cover_happy_path_and_fk_validation() -> None:
 def test_container_endpoints_raise_not_found_for_missing_records() -> None:
     """Verify missing container lookups return 404-style errors."""
     room = _build_room(name="Basement")
-    label = _build_label(name="Archive", colour="#334455")
+    label = _build_label(name="Archive", color="#334455")
     session = FakeSession(rooms={room.id: room}, labels={label.id: label})
 
     try:
@@ -488,8 +488,8 @@ def test_list_containers_supports_search_and_combined_filters() -> None:
     """Verify container listing supports search, code, room, and label filters together."""
     garage = _build_room(name="Garage")
     attic = _build_room(name="Attic")
-    tools = _build_label(name="Tools", colour="#AABBCC")
-    seasonal = _build_label(name="Seasonal", colour="#112233")
+    tools = _build_label(name="Tools", color="#AABBCC")
+    seasonal = _build_label(name="Seasonal", color="#112233")
     base_time = datetime.now(timezone.utc)
 
     hardware = _build_container(
@@ -560,7 +560,7 @@ def test_download_container_qr_label_returns_png_attachment() -> None:
     pytest.importorskip("PIL")
 
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(
         code="AA-11",
         name="Hardware Bin",
@@ -586,7 +586,7 @@ def test_download_container_qr_label_returns_png_attachment() -> None:
 def test_download_container_qr_label_passes_expected_metadata_to_renderer() -> None:
     """Verify the QR endpoint encodes stable scan data and container metadata."""
     room = _build_room(name="Attic")
-    label = _build_label(name="Seasonal", colour="#112233")
+    label = _build_label(name="Seasonal", color="#112233")
     container = _build_container(
         code="BC-23",
         name="Holiday Lights",
@@ -617,7 +617,7 @@ def test_download_container_qr_label_passes_expected_metadata_to_renderer() -> N
         "container_code": "BC-23",
         "container_name": "Holiday Lights",
         "room_name": "Attic",
-        "label_colour": "#3B82F6",
+        "label_color": "#3B82F6",
     }
 
 

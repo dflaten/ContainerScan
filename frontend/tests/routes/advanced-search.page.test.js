@@ -34,12 +34,12 @@ function buildData(overrides = {}) {
         room_id: 'room-1',
         label_id: 'label-1',
         tag_ids: ['label-1'],
-        tags: [{ id: 'label-1', name: 'Tools', colour: '#AABBCC' }],
+        tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
         images: []
       }
     ],
     rooms: [{ id: 'room-1', name: 'Garage' }],
-    tags: [{ id: 'label-1', name: 'Tools', colour: '#AABBCC' }],
+    tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
     ...overrides
   };
 }

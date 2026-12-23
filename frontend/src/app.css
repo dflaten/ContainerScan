@@ -1786,8 +1786,8 @@ li {
   border-radius: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--print-tile-colour) 80%, white 20%),
-    color-mix(in srgb, var(--print-tile-colour) 48%, white 52%)
+    color-mix(in srgb, var(--print-tile-color) 80%, white 20%),
+    color-mix(in srgb, var(--print-tile-color) 48%, white 52%)
   );
   break-inside: avoid;
 }

@@ -85,7 +85,7 @@ def _build_room(*, name: str) -> Room:
     return Room(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
-def _build_label(*, name: str, colour: str | None = None) -> Label:
+def _build_label(*, name: str, color: str | None = None) -> Label:
     return Label(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
@@ -159,7 +159,7 @@ def test_build_safe_image_filename_rejects_unsupported_types() -> None:
 def test_upload_update_and_delete_image_endpoints_manage_metadata_and_files() -> None:
     """Verify image upload, metadata updates, and deletion behavior."""
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(code="AA-11", room_id=room.id, label_id=label.id)
     existing_image = _build_image(container_id=container.id, sort_order=2, caption="existing")
     container.images = [existing_image]
@@ -231,7 +231,7 @@ def test_upload_container_images_validates_missing_container_and_caption_mismatc
         raise AssertionError("Expected missing container to raise HTTPException")
 
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(code="AA-11", room_id=room.id, label_id=label.id)
     session.containers[container.id] = container
 
@@ -257,7 +257,7 @@ def test_upload_container_images_validates_missing_container_and_caption_mismatc
 def test_upload_container_images_accepts_missing_caption_fields() -> None:
     """Verify uploads succeed when the client submits no caption fields at all."""
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(code="AA-11", room_id=room.id, label_id=label.id)
     session = FakeSession(containers={container.id: container})
 
@@ -285,7 +285,7 @@ def test_upload_container_images_accepts_missing_caption_fields() -> None:
 def test_upload_container_images_accepts_starlette_form_uploads() -> None:
     """Verify multipart form uploads parsed by Starlette are accepted."""
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(code="AA-11", room_id=room.id, label_id=label.id)
     session = FakeSession(containers={container.id: container})
 
@@ -312,7 +312,7 @@ def test_upload_container_images_accepts_starlette_form_uploads() -> None:
 def test_first_uploaded_image_becomes_primary_for_a_container() -> None:
     """Verify the first image upload is reserved as the main exterior photo."""
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(code="AA-11", room_id=room.id, label_id=label.id)
     session = FakeSession(containers={container.id: container})
 

@@ -13,7 +13,7 @@ managed with `uv`; the frontend is SvelteKit managed with `npm`. The root
 - `docker-compose.yml` - production stack
 - `docker-compose.dev.yml` - development overrides
 - `DESIGN.md` - original design notes; some details predate later changes such
-  as tags, colours, and print sheets
+  as tags, colors, and print sheets
 
 ## Common Commands
 

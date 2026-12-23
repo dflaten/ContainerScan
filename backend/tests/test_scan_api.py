@@ -55,7 +55,7 @@ def _build_room(*, name: str) -> Room:
     return Room(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
-def _build_label(*, name: str, colour: str | None = None) -> Label:
+def _build_label(*, name: str, color: str | None = None) -> Label:
     return Label(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
@@ -78,7 +78,7 @@ def _build_container(
     description: str,
     room: Room,
     label: Label,
-    colour: str = "#3B82F6",
+    color: str = "#3B82F6",
 ) -> Container:
     now = datetime.now(timezone.utc)
     return Container(
@@ -86,7 +86,7 @@ def _build_container(
         code=code,
         name=name,
         description=description,
-        colour=colour,
+        color=color,
         room_id=room.id,
         label_id=label.id,
         created_at=now,
@@ -100,7 +100,7 @@ def _build_container(
 def test_get_scan_container_returns_read_only_container_data() -> None:
     """Verify public scan data includes room, label, and image metadata."""
     room = _build_room(name="Garage")
-    label = _build_label(name="Tools", colour="#AABBCC")
+    label = _build_label(name="Tools", color="#AABBCC")
     container = _build_container(
         code="AA-11",
         name="Hardware Bin",
@@ -117,21 +117,21 @@ def test_get_scan_container_returns_read_only_container_data() -> None:
     assert result.id == container.id
     assert result.room.name == "Garage"
     assert result.label.name == "Tools"
-    assert result.colour == "#3B82F6"
+    assert result.color == "#3B82F6"
     assert result.images[0].url == f"/images/{image.filename}"
 
 
 def test_render_scan_view_returns_mobile_friendly_read_only_html() -> None:
     """Verify the public scan route renders a minimal read-only HTML page."""
     room = _build_room(name="Attic")
-    label = _build_label(name="Seasonal", colour="#112233")
+    label = _build_label(name="Seasonal", color="#112233")
     container = _build_container(
         code="BC-23",
         name="Holiday Lights",
         description="LED strings and extension cords",
         room=room,
         label=label,
-        colour="#EF4444",
+        color="#EF4444",
     )
     image = _build_image(container_id=container.id, sort_order=0, caption="Primary exterior")
     container.images = [image]
@@ -159,7 +159,7 @@ def test_render_scan_view_handles_not_yet_documented_containers() -> None:
         code="LM-44",
         name="Container LM-44",
         description="",
-        colour="#3B82F6",
+        color="#3B82F6",
         room_id=None,
         label_id=None,
         created_at=now,

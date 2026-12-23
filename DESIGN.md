@@ -35,7 +35,7 @@ A self-hosted, locally-run web service for managing QR codes linked to physical 
 - Upload and associate images with each container
 - Write and update rich descriptions per container
 - Assign containers to rooms for location tracking
-- Apply colour labels that render as a background behind printed QR codes
+- Apply color labels that render as a background behind printed QR codes
 - Search across all containers by name, description, room, label, or container code
 - Search by what is inside a container and recover its 4-character container code quickly
 - Scan a QR code with any device and view the container's contents via a mobile browser
@@ -66,7 +66,7 @@ This design document covers both the long-term target architecture and the curre
 | ✅ Goal | Upload and update images per container |
 | ✅ Goal | Editable description field per container |
 | ✅ Goal | Assign containers to rooms |
-| ✅ Goal | Apply colour labels (rendered behind QR codes on print) |
+| ✅ Goal | Apply color labels (rendered behind QR codes on print) |
 | ✅ Goal | Full-text search across containers including by container code |
 | ✅ Goal | Search by contents and retrieve the container's 4-character code from results |
 | ✅ Goal | Print-ready QR code output |
@@ -110,7 +110,7 @@ This design document covers both the long-term target architecture and the curre
          │ (manage containers)    │ (view container contents)
 ```
 
-> **No native iOS app is needed.** The phone camera scans the QR code and opens a mobile-optimised page in Safari or Chrome directly.
+> **No native iOS app is needed.** The phone camera scans the QR code and opens a mobile-optimized page in Safari or Chrome directly.
 
 ---
 
@@ -122,8 +122,8 @@ This design document covers both the long-term target architecture and the curre
 | Frontend | SvelteKit + Skeleton UI | File-based routing, strong defaults for admin + scan views, fast path to a polished UI |
 | Database | PostgreSQL | Full-text search support via `tsvector`, structured metadata |
 | Image storage | Docker volume (local filesystem) | Simple, no cloud dependency |
-| QR generation | `qrcode` Python library | Mature, print-quality output with colour and text rendering |
-| Containerisation | Docker + Docker Compose | Clean deployment on Ubuntu |
+| QR generation | `qrcode` Python library | Mature, print-quality output with color and text rendering |
+| Containerization | Docker + Docker Compose | Clean deployment on Ubuntu |
 | Reverse proxy | Nginx | Expose a single stable LAN origin for frontend, scan pages, and API |
 
 ---
@@ -144,7 +144,7 @@ This design document covers both the long-term target architecture and the curre
 |---|---|---|
 | `id` | UUID (PK) | Unique label identifier |
 | `name` | VARCHAR | Label name (e.g. "Tools", "Seasonal", "Fragile") |
-| `colour` | VARCHAR | Hex colour code (e.g. `#FF5733`) |
+| `color` | VARCHAR | Hex color code (e.g. `#FF5733`) |
 | `created_at` | TIMESTAMP | Creation date |
 
 ### `containers`
@@ -156,7 +156,7 @@ This design document covers both the long-term target architecture and the curre
 | `name` | VARCHAR | Human-readable label; defaults to a generated placeholder such as `Container KX-B7` until edited |
 | `description` | TEXT | Editable free-text description of contents |
 | `room_id` | UUID (FK) | Optional assigned room → `rooms.id` |
-| `label_id` | UUID (FK) | Optional assigned colour label → `labels.id` |
+| `label_id` | UUID (FK) | Optional assigned color label → `labels.id` |
 | `created_at` | TIMESTAMP | Creation date |
 | `updated_at` | TIMESTAMP | Last updated date |
 | `search_vector` | TSVECTOR | PostgreSQL full-text search index (name + description + code) |
@@ -203,8 +203,8 @@ This design document covers both the long-term target architecture and the curre
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/api/labels` | List all labels |
-| `POST` | `/api/labels` | Create a new label (name + hex colour) |
-| `PUT` | `/api/labels/{id}` | Update label name or colour |
+| `POST` | `/api/labels` | Create a new label (name + hex color) |
+| `PUT` | `/api/labels/{id}` | Update label name or color |
 | `DELETE` | `/api/labels/{id}` | Delete a label |
 
 ### Container Management
@@ -230,8 +230,8 @@ This design document covers both the long-term target architecture and the curre
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/containers/{id}/qr` | Download print-ready QR PNG (with label colour background and container code header) |
-| `GET` | `/scan/{id}` | Public scan landing page (mobile-optimised) |
+| `GET` | `/api/containers/{id}/qr` | Download print-ready QR PNG (with label color background and container code header) |
+| `GET` | `/scan/{id}` | Public scan landing page (mobile-optimized) |
 
 > Search is handled through `GET /api/containers` with `search`, `room_id`, `label_id`, and `code` query parameters. A separate `/api/search` endpoint is not required.
 
@@ -242,13 +242,13 @@ This design document covers both the long-term target architecture and the curre
 1. As a homeowner, I want to generate a container code and QR label before I have packed the box so that I can label physical containers first.
 2. As a homeowner, I want newly generated labels to appear in the system immediately so that I can come back later and finish documenting them.
 3. As a homeowner, I want to assign a container to a room so that I know where it is stored.
-4. As a homeowner, I want to apply a colour label to a container so that related containers are easier to recognise at a glance.
+4. As a homeowner, I want to apply a color label to a container so that related containers are easier to recognize at a glance.
 5. As a homeowner, I want to write and edit a description for a container so that I can record what is inside without opening it.
 6. As a homeowner, I want to upload multiple photos for a container so that I can visually confirm its contents from my phone or desktop browser.
 7. As a homeowner, I want to reorder and caption container images so that the most useful photos appear first and have context.
 8. As a homeowner, I want to search containers by keyword or container code so that I can find a specific box quickly.
 9. As a homeowner, I want to search by what is inside a container and see the container's 4-character code in the results so that I can identify the right box without scanning it first.
-10. As a homeowner, I want to filter containers by room or colour label so that I can narrow down large lists efficiently.
+10. As a homeowner, I want to filter containers by room or color label so that I can narrow down large lists efficiently.
 11. As a homeowner, I want to open a container detail page and edit its metadata so that the system stays accurate over time.
 12. As a homeowner, I want to download a print-ready QR label for a container so that I can attach it to the physical box.
 13. As a homeowner, I want to print multiple QR labels on a single sheet so that label creation is efficient.
@@ -264,7 +264,7 @@ This design document covers both the long-term target architecture and the curre
 
 1. Open the admin UI at `http://homeindex.local` (or another LAN hostname mapped to the server)
 2. Click **Generate Label**
-3. Optionally enter a quick name, room, or colour label if those details are already known
+3. Optionally enter a quick name, room, or color label if those details are already known
 4. Click **Generate Container Label** — a unique container code is automatically assigned and stored immediately
 5. Open the new container detail view and click **Download QR Label**
 6. Print and attach the label to the physical container
@@ -273,7 +273,7 @@ This design document covers both the long-term target architecture and the curre
 
 1. After the box is packed, open the container from the dashboard or scan its QR code
 2. Update the name if needed and add the description of what is inside
-3. Assign the room and colour label if they were not known earlier
+3. Assign the room and color label if they were not known earlier
 4. Upload the exterior/storage-location photo first
 5. Upload any additional contents photos after that
 6. Save changes — the QR code URL and container code remain unchanged
@@ -283,7 +283,7 @@ This design document covers both the long-term target architecture and the curre
 1. Open a container from the admin list
 2. Click **Download QR Code** → saves a PNG with:
    - The container code displayed at the top in large bold text
-   - The label colour as the tile background
+   - The label color as the tile background
    - The container name and room printed below the QR code
 3. Print and attach to the physical container
 
@@ -297,7 +297,7 @@ This design document covers both the long-term target architecture and the curre
 
 1. Use the search bar at the top of the admin UI
 2. Type any keyword describing what is in the container, or type the 4-character container code directly
-3. Optionally filter results by **room** or **colour label** using the sidebar filters
+3. Optionally filter results by **room** or **color label** using the sidebar filters
 4. Review the matching results, each of which shows the container's 4-character code prominently
 5. Click a result to open the container detail page
 
@@ -306,7 +306,7 @@ This design document covers both the long-term target architecture and the curre
 1. Point your phone camera at the QR code on the container
 2. Phone opens `http://homeindex.local/scan/{container-id}`
 3. Browser displays:
-   - Container code and container name (with label colour as a header background)
+   - Container code and container name (with label color as a header background)
    - Room location
    - Description
    - Full-resolution scrollable image gallery
@@ -327,7 +327,7 @@ Each printed QR label is rendered as a tile with three visual layers:
 
 ```
 ┌─────────────────────┐
-│       KX-B7         │  ← container code (large, bold, centred)
+│       KX-B7         │  ← container code (large, bold, centered)
 ├─────────────────────┤
 │                     │
 │     [QR CODE]       │  ← QR code module
@@ -336,11 +336,11 @@ Each printed QR label is rendered as a tile with three visual layers:
 │   Garage Box 3      │  ← Container name
 │   📍 Garage         │  ← Room name
 └─────────────────────┘
-        ████           ← Label colour background behind entire tile
+        ████           ← Label color background behind entire tile
 ```
 
 - The **container code** appears at the top of every label in large bold text
-- The **label colour** fills the entire tile background
+- The **label color** fills the entire tile background
 - The **container name** and **room** appear below the QR code
 - The code allows quick verbal or visual identification without scanning (e.g. "which box is this?" → "it's KX-B7")
 
@@ -354,13 +354,13 @@ Each printed QR label is rendered as a tile with three visual layers:
 
 - Primary CTA focused on generating labels before boxes are fully documented
 - Search bar (real-time full-text search including container code)
-- Filter sidebar: filter by room, filter by colour label
+- Filter sidebar: filter by room, filter by color label
 - Separate emphasis for containers that still need details after label generation
-- Container grid/list with thumbnail preview, 4-letter code badge, room badge, and colour label indicator
+- Container grid/list with thumbnail preview, 4-letter code badge, room badge, and color label indicator
 - Search results must surface the 4-character container code clearly so users can identify a box from its contents without opening it
 - Create, edit, and delete containers
 - Inline room and label management
-- Built with Skeleton primitives and themed to favour legibility on desktop while remaining touch-friendly on tablets
+- Built with Skeleton primitives and themed to favor legibility on desktop while remaining touch-friendly on tablets
 
 ### Container Detail / Edit View (`/containers/{id}`)
 
@@ -369,7 +369,7 @@ Each printed QR label is rendered as a tile with three visual layers:
 - Editable name field
 - Editable description (multi-line text area)
 - Room selector dropdown, optional until the user knows the storage location
-- Colour label selector (colour swatches), optional until chosen
+- Color label selector (color swatches), optional until chosen
 - Image upload and reordering
 - The first image slot should be clearly labeled as the primary exterior/storage-location photo
 - Additional image slots should be presented as contents photos
@@ -379,7 +379,7 @@ Each printed QR label is rendered as a tile with three visual layers:
 ### Scan View (`/scan/{id}`)
 
 - Mobile-first, minimal UI
-- Header bar filled with the container's label colour
+- Header bar filled with the container's label color
 - Container code and container name displayed prominently
 - Room location badge
 - Description text
@@ -392,7 +392,7 @@ Each printed QR label is rendered as a tile with three visual layers:
 - Select multiple containers to include
 - Renders QR codes in a grid (e.g. 4×2 per A4 page)
 - Each tile shows the container code at the top, QR code in the middle, name and room at the bottom
-- Each tile background filled with the container's assigned label colour
+- Each tile background filled with the container's assigned label color
 - Uses `window.print()` with a print-specific CSS stylesheet to hide all UI chrome
 
 ---
@@ -467,7 +467,7 @@ homeindex/
 │   ├── services/
 │   │   └── search.py            # shared search/filter query logic used by container listing
 │   └── utils/
-│       ├── qr_generator.py      # qrcode lib wrapper — renders label tile with colour
+│       ├── qr_generator.py      # qrcode lib wrapper — renders label tile with color
 │       │                        # background, 4-letter code header, name and room footer
 │       └── code_generator.py    # generates and validates unique dashed container codes (CHAR(5),
 │                                # uppercase alpha, collision-checked against DB)
@@ -507,10 +507,10 @@ The **Print Sheet** view:
 
 - Renders multiple QR codes in a grid (e.g. 4×2 per A4 page)
 - Each tile displays the **container code** at the top in large bold text
-- Fills the background of each QR code tile with the container's assigned label colour
+- Fills the background of each QR code tile with the container's assigned label color
 - Prints the container name and room below each QR code
 - Uses `window.print()` with a print-specific CSS stylesheet to hide all UI chrome
-- Colour backgrounds and container codes aid quick visual identification when scanning a shelf of containers
+- Color backgrounds and container codes aid quick visual identification when scanning a shelf of containers
 
 ---
 
@@ -525,7 +525,7 @@ As of `2026-05-07`, the repository has completed the backend foundation, QR and 
 - Build task `3` is complete: SQLAlchemy models, Alembic setup, initial migration, constraints, indexes, and `search_vector` triggers exist.
 - Build task `4` is complete: unique dashed container code generation utility and tests for format and collision handling are implemented.
 - Build task `5` is complete: room CRUD API routes, shared schemas, validation, and backend tests are implemented.
-- Build task `6` is complete: label CRUD API routes, hex-colour validation, and backend tests are implemented.
+- Build task `6` is complete: label CRUD API routes, hex-color validation, and backend tests are implemented.
 - Build task `7` is complete: container create, list, detail, update, delete, and code-lookup routes are implemented, including label-first shell-container creation with optional room/label assignment and backend tests.
 - Build task `8` is complete: `GET /api/containers` now supports combined `search`, `room_id`, `label_id`, and `code` filters with backend tests.
 - Build task `9` is complete: image upload, storage, serving, primary-image semantics, and image-metadata update/delete operations are implemented.
@@ -545,12 +545,12 @@ As of `2026-05-07`, the repository has completed the backend foundation, QR and 
 | 1 | Docker Compose stack + PostgreSQL schema (including `rooms`, `labels`, `tsvector`, unique immutable `code` column) + FastAPI skeleton |
 | 2 | Room and label CRUD API |
 | 3 | Container CRUD API + unique container code generation on create |
-| 4 | QR code generation with colour background and container code header |
+| 4 | QR code generation with color background and container code header |
 | 5 | Image upload, storage, reordering, and serving |
 | 6 | Full-text search via `GET /api/containers` (including code field) with room and label filters |
 | 7 | SvelteKit + Skeleton admin UI (create, edit, search, filter, download QR) |
-| 8 | Mobile scan view (`/scan/{id}`) with label colour header, image paging, and edit jump |
-| 9 | Print sheet layout with colour backgrounds, code headers, and fixed-size label printing |
+| 8 | Mobile scan view (`/scan/{id}`) with label color header, image paging, and edit jump |
+| 9 | Print sheet layout with color backgrounds, code headers, and fixed-size label printing |
 | 10 | Polish: drag-and-drop upload, inline room/label creation, delete confirmation, print styling |
 
 ---
@@ -717,10 +717,10 @@ Responsible for room management endpoints and validation.
 
 ### 6. Label CRUD API
 
-Responsible for colour label management.
+Responsible for color label management.
 
 - Implement `GET`, `POST`, `PUT`, and `DELETE` endpoints for labels.
-- Validate label names and hex colour format.
+- Validate label names and hex color format.
 - Define delete behavior when a label is assigned to containers.
 - Return label data in a form suitable for swatches and filters.
 
@@ -769,7 +769,7 @@ Responsible for generating printable QR label assets.
 
 - Build a QR rendering utility that encodes the stable scan URL.
 - Render the container code, QR image, container name, and room name into one label tile.
-- Apply the selected label colour as the background while preserving scan contrast.
+- Apply the selected label color as the background while preserving scan contrast.
 - Expose a backend endpoint that returns a print-ready PNG.
 
 ### 11. Public Scan View Data Path
@@ -886,7 +886,7 @@ Responsible for proving the system works end to end.
 - Run backend verification through `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, and `uv run ty check`.
 - Add frontend tests for key routes and interactive flows where practical.
 - Manually verify mobile scan behavior from a phone on the local network.
-- Verify printed QR labels remain scannable with the chosen colours and layout.
+- Verify printed QR labels remain scannable with the chosen colors and layout.
 
 ### 21. LAN Deployment Documentation
 
@@ -906,7 +906,7 @@ Responsible for making the system runnable in the target home-network environmen
 - Images are stored on the **host filesystem** via a Docker volume — no cloud storage
 - No HTTPS required (LAN-only); can be added later via a self-signed cert if desired
 - Single-user, no authentication needed
-- Colour labels are user-defined hex colours — no fixed palette is enforced
+- Color labels are user-defined hex colors — no fixed palette is enforced
 - Container codes are uppercase alphanumeric in the format `AA-BB`, auto-generated, unique across all containers, and immutable after creation
 - Full-text search is handled by PostgreSQL natively — no external search engine required
 - Frontend and API are served through a single LAN origin via Nginx to avoid port-specific QR codes and CORS complexity

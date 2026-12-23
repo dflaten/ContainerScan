@@ -40,7 +40,7 @@
     return {
       name: source?.name ?? '',
       description: source?.description ?? '',
-      colour: source?.colour ?? '#3B82F6',
+      color: source?.color ?? '#3B82F6',
       room_id: source?.room_id ?? '',
       tag_ids: source?.tag_ids ?? (source?.label_id ? [source.label_id] : [])
     };
@@ -405,8 +405,8 @@
     const configuredColors = Array.isArray(data.colors) ? data.colors : [];
     const options = configuredColors.map((color) => ({ value: color.value, label: color.name }));
 
-    if (form.colour && !options.some((option) => option.value === form.colour)) {
-      options.unshift({ value: form.colour, label: form.colour });
+    if (form.color && !options.some((option) => option.value === form.color)) {
+      options.unshift({ value: form.color, label: form.color });
     }
 
     return options;
@@ -516,7 +516,7 @@
 
             <label class="field">
               <span>Color</span>
-              <select bind:value={form.colour} name="container_colour">
+              <select bind:value={form.color} name="container_color">
                 {#each containerColorOptions() as option}
                   <option value={option.value}>{option.label}</option>
                 {/each}
