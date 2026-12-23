@@ -10,10 +10,9 @@ from sqlalchemy.orm import Session, selectinload
 from config import get_settings
 from database import get_db_session
 from models import Container, Label, Room
-from schemas import ContainerCreate, ContainerRead, ContainerUpdate
-from utils.code_generator import generate_unique_container_code
+from schemas import ContainerRead, ContainerUpdate
 from utils.image_storage import delete_stored_image
-from utils.qr_labels import render_qr_code_png, render_qr_label_png
+from utils.qr_labels import render_qr_code_png
 
 router = APIRouter(prefix="/api/containers", tags=["containers"])
 
@@ -24,8 +23,6 @@ def list_containers(
     search: str | None = None,
     room_id: uuid.UUID | None = None,
     tag_id: uuid.UUID | None = None,
-    label_id: uuid.UUID | None = None,
-    code: str | None = None,
 ) -> list[Container]:
     """List all containers with image metadata preloaded.
 
@@ -33,53 +30,18 @@ def list_containers(
         search: Optional case-insensitive substring search for code, name, and description.
         room_id: Optional room filter.
         tag_id: Optional tag filter.
-        label_id: Deprecated single-label filter alias.
-        code: Optional exact container code filter.
         session: Active database session injected by FastAPI.
 
     Returns:
         list[Container]: Containers ordered from newest to oldest after filters are applied.
     """
     normalized_search = _normalize_optional_text(search)
-    normalized_code = _normalize_optional_code(code)
     statement = _build_container_list_statement(
         search=normalized_search,
         room_id=room_id,
-        tag_id=tag_id or label_id,
-        code=normalized_code,
+        tag_id=tag_id,
     )
     return list(session.execute(statement).scalars().all())
-
-
-@router.post("", response_model=ContainerRead, status_code=status.HTTP_201_CREATED)
-def create_container(payload: ContainerCreate, session: Session = Depends(get_db_session)) -> Container:
-    """Create a new container with a generated immutable code.
-
-    Args:
-        payload: Validated container creation request.
-        session: Active database session injected by FastAPI.
-
-    Returns:
-        Container: The newly created container record.
-    """
-    tags = _ensure_room_and_tags_exist(session, room_id=payload.room_id, tag_ids=payload.tag_ids)
-    code = generate_unique_container_code(session)
-    primary_tag_id = payload.tag_ids[0] if payload.tag_ids else None
-
-    container = Container(
-        code=code,
-        name=payload.name or f"Container {code}",
-        description=payload.description,
-        color=payload.color,
-        room_id=payload.room_id,
-        label_id=primary_tag_id,
-    )
-    if tags:
-        container.tags = tags
-    session.add(container)
-    _commit_or_raise_conflict(session)
-    session.refresh(container)
-    return container
 
 
 @router.get("/{container_id}", response_model=ContainerRead)
@@ -97,49 +59,6 @@ def get_container(container_id: uuid.UUID, session: Session = Depends(get_db_ses
     return container
 
 
-def _render_container_qr_label_response(
-    container_id: uuid.UUID,
-    session: Session,
-    *,
-    as_attachment: bool,
-) -> Response:
-    """Generate one QR label PNG response in either inline or download mode."""
-    container = _get_container_or_404(session, container_id)
-    room_name = container.room.name if container.room is not None else "Unassigned Room"
-    label_color = container.color
-    png_bytes = render_qr_label_png(
-        container_id=container.id,
-        container_code=container.code,
-        container_name=container.name,
-        room_name=room_name,
-        label_color=label_color,
-    )
-    headers = (
-        {"Content-Disposition": f'attachment; filename="{container.code}-label.png"'}
-        if as_attachment
-        else {}
-    )
-    return Response(content=png_bytes, media_type="image/png", headers=headers)
-
-
-@router.get("/{container_id}/qr")
-def download_container_qr_label(
-    container_id: uuid.UUID,
-    session: Session = Depends(get_db_session),
-) -> Response:
-    """Generate and return a printable QR label PNG as a download."""
-    return _render_container_qr_label_response(container_id, session, as_attachment=True)
-
-
-@router.get("/{container_id}/qr/inline")
-def view_container_qr_label(
-    container_id: uuid.UUID,
-    session: Session = Depends(get_db_session),
-) -> Response:
-    """Generate and return a printable QR label PNG for inline image use."""
-    return _render_container_qr_label_response(container_id, session, as_attachment=False)
-
-
 @router.get("/{container_id}/qr-code/inline")
 def view_container_qr_code(
     container_id: uuid.UUID,
@@ -149,31 +68,6 @@ def view_container_qr_code(
     container = _get_container_or_404(session, container_id)
     png_bytes = render_qr_code_png(container_id=container.id)
     return Response(content=png_bytes, media_type="image/png")
-
-
-@router.get("/code/{code}", response_model=ContainerRead)
-def get_container_by_code(code: str, session: Session = Depends(get_db_session)) -> Container:
-    """Fetch a single container by its human-facing code.
-
-    Args:
-        code: Four-character dashed container code such as `AB-12`.
-        session: Active database session injected by FastAPI.
-
-    Returns:
-        Container: The matching container record.
-
-    Raises:
-        HTTPException: If no container exists for the supplied code.
-    """
-    statement = (
-        select(Container)
-        .options(selectinload(Container.images), selectinload(Container.tags))
-        .where(Container.code == code.upper())
-    )
-    container = session.execute(statement).scalar_one_or_none()
-    if container is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Container not found.")
-    return container
 
 
 @router.put("/{container_id}", response_model=ContainerRead)
@@ -246,7 +140,6 @@ def _get_container_or_404(session: Session, container_id: uuid.UUID) -> Containe
         .options(
             selectinload(Container.images),
             selectinload(Container.room),
-            selectinload(Container.label),
             selectinload(Container.tags),
         )
         .where(Container.id == container_id)
@@ -262,7 +155,6 @@ def _build_container_list_statement(
     search: str | None,
     room_id: uuid.UUID | None,
     tag_id: uuid.UUID | None,
-    code: str | None,
 ):
     """Build the container listing query with optional search and filters.
 
@@ -270,7 +162,6 @@ def _build_container_list_statement(
         search: Optional case-insensitive substring search for code, name, and description.
         room_id: Optional room filter.
         tag_id: Optional tag filter.
-        code: Optional exact container code filter.
 
     Returns:
         Select: SQLAlchemy select statement configured for the requested filters.
@@ -298,18 +189,7 @@ def _build_container_list_statement(
     if tag_id is not None:
         statement = statement.where(Container.tags.any(Label.id == tag_id))
 
-    if code is not None:
-        statement = statement.where(Container.code == code)
-
-    return statement.execution_options(
-        homeindex_filters={
-            "search": search,
-            "room_id": room_id,
-            "tag_id": tag_id,
-            "label_id": tag_id,
-            "code": code,
-        }
-    )
+    return statement
 
 
 def _ensure_room_and_tags_exist(
@@ -356,21 +236,6 @@ def _normalize_optional_text(value: str | None) -> str | None:
 
     normalized = value.strip()
     return normalized or None
-
-
-def _normalize_optional_code(value: str | None) -> str | None:
-    """Normalize an optional container code query parameter.
-
-    Args:
-        value: Raw query parameter value.
-
-    Returns:
-        str | None: Uppercased code or `None` when the value is blank.
-    """
-    normalized = _normalize_optional_text(value)
-    if normalized is None:
-        return None
-    return normalized.upper()
 
 
 def _escape_like(value: str) -> str:

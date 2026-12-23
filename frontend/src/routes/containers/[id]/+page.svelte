@@ -42,7 +42,7 @@
       description: source?.description ?? '',
       color: source?.color ?? '#3B82F6',
       room_id: source?.room_id ?? '',
-      tag_ids: source?.tag_ids ?? (source?.label_id ? [source.label_id] : [])
+      tag_ids: source?.tag_ids ?? []
     };
   }
 

@@ -718,6 +718,20 @@ li {
   background: color-mix(in srgb, white 84%, var(--color-secondary-50) 16%);
 }
 
+.room-list-actions,
+.room-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.room-edit-form {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.85rem;
+}
+
 .color-picker-row {
   display: flex;
   align-items: center;
@@ -740,7 +754,8 @@ li {
   font-size: 1.08rem;
 }
 
-.room-remove-button {
+.room-remove-button,
+.room-edit-button {
   min-height: 2.75rem;
   padding: 0.7rem 1rem;
   border: 1px solid color-mix(in srgb, var(--color-primary-300) 45%, white 55%);
@@ -756,14 +771,26 @@ li {
     border-color 120ms ease;
 }
 
-.room-remove-button:hover:not(:disabled) {
+.room-remove-button:hover:not(:disabled),
+.room-edit-button:hover:not(:disabled) {
   transform: translateY(-1px);
   background: color-mix(in srgb, white 74%, var(--color-primary-100) 26%);
 }
 
-.room-remove-button:disabled {
+.room-remove-button:disabled,
+.room-edit-button:disabled {
   opacity: 0.7;
   cursor: progress;
+}
+
+.room-edit-button {
+  border-color: color-mix(in srgb, var(--color-secondary-600) 48%, white 52%);
+  background: var(--color-secondary-600);
+  color: white;
+}
+
+.room-edit-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-secondary-600) 84%, black 16%);
 }
 
 .container-card {
@@ -1739,7 +1766,8 @@ li {
 .print-page {
   display: grid;
   gap: 0.75rem;
-  justify-content: center;
+  width: 100%;
+  justify-items: center;
 }
 
 .print-page-meta {
@@ -1762,13 +1790,14 @@ li {
 
 .print-sheet {
   display: grid;
-  gap: clamp(0.6rem, 3vw, 0.5in);
+  column-gap: 0.5in;
+  row-gap: 0.5in;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(100%, 6.5in);
   max-width: 100%;
   justify-content: center;
   align-content: start;
-  padding: 0.25rem 0;
+  padding: 0;
   box-sizing: border-box;
   margin: 0 auto;
 }
@@ -1776,12 +1805,12 @@ li {
 .print-tile {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: clamp(0.35rem, 2vw, 0.18in);
+  gap: 0.12in;
   width: 100%;
   min-width: 0;
   aspect-ratio: 1 / 1;
   box-sizing: border-box;
-  padding: clamp(0.55rem, 3vw, 0.24in);
+  padding: 0.2in;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 0;
   background: linear-gradient(
@@ -1801,7 +1830,7 @@ li {
 
 .print-tile-code {
   font-family: var(--heading-font-family);
-  font-size: clamp(1.15rem, 6vw, 0.34in);
+  font-size: 0.32in;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
@@ -1814,7 +1843,7 @@ li {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: clamp(0.35rem, 2vw, 0.14in);
+  padding: 0.1in;
   border-radius: 0;
   background: rgba(255, 255, 255, 0.88);
 }
@@ -1822,8 +1851,28 @@ li {
 .print-tile-qr img {
   display: block;
   width: 100%;
-  max-width: 1.82in;
+  max-width: 1.7in;
   height: auto;
+}
+
+@media (max-width: 560px) {
+  .print-sheet {
+    column-gap: 0.35rem;
+    row-gap: 0.35rem;
+  }
+
+  .print-tile {
+    gap: 0.35rem;
+    padding: 0.55rem;
+  }
+
+  .print-tile-code {
+    font-size: 1.15rem;
+  }
+
+  .print-tile-qr {
+    padding: 0.35rem;
+  }
 }
 
 @media (min-width: 720px) {
@@ -1922,6 +1971,7 @@ li {
   .site-header,
   .print-toolbar,
   .panel:not(.print-sheet-panel),
+  .print-sheet-panel .notice-banner,
   .print-page-meta,
   .print-preview-actions {
     display: none !important;
@@ -1953,38 +2003,38 @@ li {
 
   .print-sheet {
     column-gap: 0.5in;
-    row-gap: 0.55in;
+    row-gap: 0.5in;
     grid-template-columns: repeat(2, 3in);
     grid-auto-rows: 3in;
-    width: 7.25in;
+    width: 6.5in;
     align-content: start;
-    padding: 0.1in 0;
+    padding: 0;
     margin: 0 auto;
   }
 
   .print-tile {
-    box-sizing: content-box;
+    box-sizing: border-box;
     width: 3in;
     height: 3in;
     aspect-ratio: auto;
-    gap: 0.18in;
-    padding: 0.24in 0.2in;
+    gap: 0.12in;
+    padding: 0.2in;
   }
 
   .print-tile-code {
-    font-size: 0.34in;
+    font-size: 0.32in;
   }
 
   .print-tile-qr {
-    box-sizing: content-box;
-    justify-self: stretch;
-    width: auto;
-    min-width: auto;
-    padding: 0.14in;
+    box-sizing: border-box;
+    justify-self: center;
+    width: 100%;
+    min-width: 0;
+    padding: 0.1in;
   }
 
   .print-tile-qr img {
-    width: 1.82in;
+    width: 1.7in;
     max-width: 100%;
   }
 }

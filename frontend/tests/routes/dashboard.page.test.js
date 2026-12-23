@@ -34,7 +34,6 @@ function buildDashboardData(overrides = {}) {
         name: 'Garage Box 3',
         description: 'Camping gear',
         room_id: 'room-1',
-        label_id: 'label-1',
         tag_ids: ['label-1'],
         tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
         images: []
@@ -88,7 +87,6 @@ describe('dashboard route', () => {
             name: 'Container ZZ-99',
             description: '',
             room_id: '',
-            label_id: '',
             tag_ids: [],
             tags: [],
             images: []
@@ -99,7 +97,6 @@ describe('dashboard route', () => {
             name: 'Hall Closet',
             description: 'Linens',
             room_id: 'room-1',
-            label_id: 'label-2',
             tag_ids: ['label-1'],
             tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
             images: []
@@ -110,7 +107,6 @@ describe('dashboard route', () => {
             name: 'Garage Box 3',
             description: 'Camping gear',
             room_id: 'room-1',
-            label_id: 'label-1',
             tag_ids: ['label-1'],
             tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
             images: [
@@ -142,7 +138,6 @@ describe('dashboard route', () => {
             name: 'Container ZZ-99',
             description: '',
             room_id: '',
-            label_id: '',
             tag_ids: [],
             tags: [],
             images: []
@@ -153,7 +148,6 @@ describe('dashboard route', () => {
             name: 'Garage Box 3',
             description: 'Camping gear',
             room_id: 'room-1',
-            label_id: 'label-1',
             tag_ids: ['label-1'],
             tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
             images: []
@@ -219,7 +213,6 @@ describe('dashboard route', () => {
               name: 'Container ZZ-99',
               description: '',
               room_id: '',
-              label_id: '',
               tag_ids: [],
               tags: [],
               images: []
@@ -230,7 +223,6 @@ describe('dashboard route', () => {
               name: 'Garage Box 3',
               description: 'Camping gear',
               room_id: 'room-1',
-              label_id: 'label-1',
               tag_ids: ['label-1'],
               tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
               images: []

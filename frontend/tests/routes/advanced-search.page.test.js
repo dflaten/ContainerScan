@@ -32,7 +32,6 @@ function buildData(overrides = {}) {
         name: 'Garage Box 3',
         description: 'Camping gear',
         room_id: 'room-1',
-        label_id: 'label-1',
         tag_ids: ['label-1'],
         tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
         images: []

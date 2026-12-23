@@ -19,7 +19,6 @@ export async function load({ fetch, url }) {
           code,
           name: `Container ${code}`,
           room_id: null,
-          label_id: null,
           isDraft: true
         }))
       }
@@ -85,8 +84,7 @@ export const actions = {
           id: draftIds[index],
           code,
           name: `Container ${code}`,
-          room_id: null,
-          label_id: null
+          room_id: null
         }))
       })
     );

@@ -4,10 +4,13 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   api: {
     createRoom: vi.fn(),
+    updateRoom: vi.fn(),
     deleteRoom: vi.fn(),
     createTag: vi.fn(),
+    updateTag: vi.fn(),
     deleteTag: vi.fn(),
     createColor: vi.fn(),
+    updateColor: vi.fn(),
     deleteColor: vi.fn()
   }
 }));
@@ -39,10 +42,13 @@ function buildData(overrides = {}) {
 describe('rooms management route', () => {
   beforeEach(() => {
     mocks.api.createRoom.mockReset();
+    mocks.api.updateRoom.mockReset();
     mocks.api.deleteRoom.mockReset();
     mocks.api.createTag.mockReset();
+    mocks.api.updateTag.mockReset();
     mocks.api.deleteTag.mockReset();
     mocks.api.createColor.mockReset();
+    mocks.api.updateColor.mockReset();
     mocks.api.deleteColor.mockReset();
   });
 
@@ -71,7 +77,7 @@ describe('rooms management route', () => {
 
     const garageRow = screen.getByText('Garage').closest('.room-list-item');
     expect(garageRow).not.toBeNull();
-    await fireEvent.click(garageRow.querySelector('button'));
+    await fireEvent.click(garageRow.querySelector('.room-remove-button'));
 
     await waitFor(() => {
       expect(mocks.api.deleteRoom).toHaveBeenCalledWith('room-1');
@@ -106,7 +112,7 @@ describe('rooms management route', () => {
 
     const holidayRow = screen.getByText('Holiday').closest('.room-list-item');
     expect(holidayRow).not.toBeNull();
-    await fireEvent.click(holidayRow.querySelector('button'));
+    await fireEvent.click(holidayRow.querySelector('.room-remove-button'));
 
     await waitFor(() => {
       expect(mocks.api.deleteTag).toHaveBeenCalledWith('label-2');
@@ -144,7 +150,7 @@ describe('rooms management route', () => {
 
     const blueRow = screen.getByText('Blue').closest('.room-list-item');
     expect(blueRow).not.toBeNull();
-    await fireEvent.click(blueRow.querySelector('button'));
+    await fireEvent.click(blueRow.querySelector('.room-remove-button'));
 
     await waitFor(() => {
       expect(mocks.api.deleteColor).toHaveBeenCalledWith('color-1');
@@ -152,5 +158,99 @@ describe('rooms management route', () => {
 
     expect(screen.queryByText('Blue')).not.toBeInTheDocument();
     expect(screen.getByText(/removed color blue\./i)).toBeInTheDocument();
+  });
+
+  test('edits a room name', async () => {
+    mocks.api.updateRoom.mockResolvedValue({ id: 'room-1', name: 'Workshop' });
+
+    render(Page, { data: buildData() });
+
+    const garageRow = screen.getByText('Garage').closest('.room-list-item');
+    await fireEvent.click(garageRow.querySelector('.room-edit-button'));
+    const input = screen.getByLabelText('Edit room name for Garage');
+    await fireEvent.input(input, { target: { value: 'Workshop' } });
+    await fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => {
+      expect(mocks.api.updateRoom).toHaveBeenCalledWith('room-1', { name: 'Workshop' });
+    });
+
+    expect(screen.getByText(/updated room workshop\./i)).toBeInTheDocument();
+    expect(screen.getByText('Workshop')).toBeInTheDocument();
+  });
+
+  test('edits a tag name', async () => {
+    mocks.api.updateTag.mockResolvedValue({ id: 'label-1', name: 'Equipment' });
+
+    render(Page, { data: buildData() });
+
+    const toolsRow = screen.getByText('Tools').closest('.room-list-item');
+    await fireEvent.click(toolsRow.querySelector('.room-edit-button'));
+    const input = screen.getByLabelText('Edit tag name for Tools');
+    await fireEvent.input(input, { target: { value: 'Equipment' } });
+    await fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => {
+      expect(mocks.api.updateTag).toHaveBeenCalledWith('label-1', { name: 'Equipment' });
+    });
+
+    expect(screen.getByText(/updated tag equipment\./i)).toBeInTheDocument();
+    expect(screen.getByText('Equipment')).toBeInTheDocument();
+  });
+
+  test('edits a color name and hex value', async () => {
+    mocks.api.updateColor.mockResolvedValue({ id: 'color-1', name: 'Navy', value: '#1D4ED8' });
+
+    render(Page, { data: buildData() });
+
+    const blueRow = screen.getByText('Blue').closest('.room-list-item');
+    await fireEvent.click(blueRow.querySelector('.room-edit-button'));
+    await fireEvent.input(screen.getByLabelText('Edit color name for Blue'), {
+      target: { value: 'Navy' }
+    });
+    await fireEvent.input(screen.getByLabelText('Edit hex value for Blue'), {
+      target: { value: '#1D4ED8' }
+    });
+    await fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => {
+      expect(mocks.api.updateColor).toHaveBeenCalledWith('color-1', {
+        name: 'Navy',
+        value: '#1D4ED8'
+      });
+    });
+
+    expect(screen.getByText(/updated color navy\./i)).toBeInTheDocument();
+    expect(screen.getByText('Navy')).toBeInTheDocument();
+  });
+
+  test('cancels editing without updating the room', async () => {
+    render(Page, { data: buildData() });
+
+    const garageRow = screen.getByText('Garage').closest('.room-list-item');
+    await fireEvent.click(garageRow.querySelector('.room-edit-button'));
+    await fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(mocks.api.updateRoom).not.toHaveBeenCalled();
+    expect(screen.getByText('Garage')).toBeInTheDocument();
+  });
+
+  test('shows an update error and keeps the edit form open', async () => {
+    mocks.api.updateRoom.mockRejectedValue({ detail: 'Room name already exists.' });
+
+    render(Page, { data: buildData() });
+
+    const garageRow = screen.getByText('Garage').closest('.room-list-item');
+    await fireEvent.click(garageRow.querySelector('.room-edit-button'));
+    await fireEvent.input(screen.getByLabelText('Edit room name for Garage'), {
+      target: { value: 'Attic' }
+    });
+    await fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Room name already exists.')).toBeInTheDocument();
+    });
+
+    expect(screen.getByLabelText('Edit room name for Garage')).toBeInTheDocument();
   });
 });

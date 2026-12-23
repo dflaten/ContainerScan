@@ -77,7 +77,6 @@ def create_full_sheet(payload: FullSheetCreate, session: Session = Depends(get_d
                 name=f"Container {draft.code}",
                 description="",
                 room_id=None,
-                label_id=None,
             )
             session.add(container)
             session.flush()

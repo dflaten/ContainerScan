@@ -89,6 +89,7 @@ function parseRules(css) {
 }
 
 const printRules = parseRules(extractAtRuleBody(appCss, '@media print'));
+const screenRules = parseRules(appCss.slice(0, appCss.indexOf('@media print')));
 
 function selectorsForRule(rule) {
   return rule.selector.split(',').map((selector) => selector.trim());
@@ -106,7 +107,49 @@ function printRule(selector) {
   return Object.assign({}, ...matchingRules.map((rule) => rule.declarations));
 }
 
+function screenRule(selector) {
+  const matchingRules = screenRules.filter((rule) =>
+    selectorsForRule(rule).includes(selector)
+  );
+
+  if (matchingRules.length === 0) {
+    throw new Error(`No ${selector} rule found outside @media print`);
+  }
+
+  return Object.assign({}, ...matchingRules.map((rule) => rule.declarations));
+}
+
 describe('print layout styles', () => {
+  test('matches the on-screen preview geometry to the printed sheet', () => {
+    expect(screenRule('.print-sheet')).toMatchObject({
+      'column-gap': '0.5in',
+      'row-gap': '0.5in',
+      'grid-template-columns': 'repeat(2, minmax(0, 1fr))',
+      width: 'min(100%, 6.5in)'
+    });
+
+    expect(screenRule('.print-tile')).toMatchObject({
+      'box-sizing': 'border-box',
+      'aspect-ratio': '1 / 1',
+      gap: '0.12in',
+      padding: '0.2in'
+    });
+
+    expect(screenRule('.print-tile-code')).toMatchObject({
+      'font-size': '0.32in'
+    });
+
+    expect(screenRule('.print-tile-qr')).toMatchObject({
+      'box-sizing': 'border-box',
+      padding: '0.1in'
+    });
+
+    expect(screenRule('.print-tile-qr img')).toMatchObject({
+      width: '100%',
+      'max-width': '1.7in'
+    });
+  });
+
   test('keeps the letter portrait page and fixed two-column sheet layout', () => {
     expect(printRule('@page')).toMatchObject({
       size: 'letter portrait',
@@ -115,12 +158,12 @@ describe('print layout styles', () => {
 
     expect(printRule('.print-sheet')).toMatchObject({
       'column-gap': '0.5in',
-      'row-gap': '0.55in',
+      'row-gap': '0.5in',
       'grid-template-columns': 'repeat(2, 3in)',
       'grid-auto-rows': '3in',
-      width: '7.25in',
+      width: '6.5in',
       'align-content': 'start',
-      padding: '0.1in 0',
+      padding: '0',
       margin: '0 auto'
     });
 
@@ -131,32 +174,32 @@ describe('print layout styles', () => {
     });
   });
 
-  test('keeps the original fixed-size label tile and QR dimensions', () => {
+  test('keeps the fixed-size label tile and QR dimensions', () => {
     expect(printRule('.print-tile')).toMatchObject({
-      'box-sizing': 'content-box',
+      'box-sizing': 'border-box',
       width: '3in',
       height: '3in',
       'aspect-ratio': 'auto',
-      gap: '0.18in',
-      padding: '0.24in 0.2in',
+      gap: '0.12in',
+      padding: '0.2in',
       'box-shadow': 'none',
       'page-break-inside': 'avoid'
     });
 
     expect(printRule('.print-tile-code')).toMatchObject({
-      'font-size': '0.34in'
+      'font-size': '0.32in'
     });
 
     expect(printRule('.print-tile-qr')).toMatchObject({
-      'box-sizing': 'content-box',
-      'justify-self': 'stretch',
-      width: 'auto',
-      'min-width': 'auto',
-      padding: '0.14in'
+      'box-sizing': 'border-box',
+      'justify-self': 'center',
+      width: '100%',
+      'min-width': '0',
+      padding: '0.1in'
     });
 
     expect(printRule('.print-tile-qr img')).toMatchObject({
-      width: '1.82in',
+      width: '1.7in',
       'max-width': '100%'
     });
   });
@@ -184,6 +227,7 @@ describe('print layout styles', () => {
       '.site-header',
       '.print-toolbar',
       '.panel:not(.print-sheet-panel)',
+      '.print-sheet-panel .notice-banner',
       '.print-page-meta',
       '.print-preview-actions'
     ]) {
