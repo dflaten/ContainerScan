@@ -200,7 +200,7 @@ def _build_room(*, name: str) -> Room:
     return Room(id=uuid.uuid4(), name=name, created_at=datetime.now(timezone.utc))
 
 
-def _build_label(*, name: str, colour: str | None = None) -> Label:
+def _build_label(*, name: str, color: str | None = None) -> Label:
     """Build a label fixture object for unit tests.
 
     Args:
@@ -263,8 +263,8 @@ def test_room_crud_endpoints_cover_happy_path_and_conflicts() -> None:
 
 def test_tag_crud_endpoints_cover_happy_path_and_conflicts() -> None:
     """Verify tag CRUD behavior, validation, and conflict handling."""
-    existing_label = _build_label(name="Seasonal", colour="#3B82F6")
-    protected_label = _build_label(name="Tools", colour="#22C55E")
+    existing_label = _build_label(name="Seasonal", color="#3B82F6")
+    protected_label = _build_label(name="Tools", color="#22C55E")
     session = FakeSession(
         labels={existing_label.id: existing_label, protected_label.id: protected_label},
         protected_label_ids={protected_label.id},

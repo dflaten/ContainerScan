@@ -29,7 +29,7 @@ def render_scan_view(container_id: uuid.UUID, session: Session = Depends(get_db_
     room_name = container.room.name if container.room is not None else "Unassigned Room"
     tag_items = container.tags if container.tags else ([container.label] if container.label is not None else [])
     tag_names = ", ".join(tag.name for tag in tag_items) if tag_items else "Untagged"
-    label_colour = container.colour if getattr(container, "colour", None) else "#4B5563"
+    label_color = container.color if getattr(container, "color", None) else "#4B5563"
     description = (
         escape(container.description)
         if container.description
@@ -66,7 +66,7 @@ def render_scan_view(container_id: uuid.UUID, session: Session = Depends(get_db_
         margin: 0;
         background:
           radial-gradient(circle at top left, rgba(255,255,255,0.82), transparent 38%),
-          linear-gradient(180deg, {label_colour} 0, {label_colour} 220px, #f4f1ea 220px);
+          linear-gradient(180deg, {label_color} 0, {label_color} 220px, #f4f1ea 220px);
       }}
       main {{
         width: min(100%, 760px);

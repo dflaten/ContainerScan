@@ -29,11 +29,11 @@ function buildContainer(overrides = {}) {
     code: 'AA-11',
     name: 'Garage Box 3',
     description: 'Camping gear',
-    colour: '#3B82F6',
+    color: '#3B82F6',
     room_id: 'room-1',
     label_id: 'label-1',
     tag_ids: ['label-1'],
-    tags: [{ id: 'label-1', name: 'Tools', colour: '#AABBCC' }],
+    tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
     images: [
       {
         id: 'image-1',
@@ -54,7 +54,7 @@ function buildData(overrides = {}) {
     containerError: null,
     rooms: [{ id: 'room-1', name: 'Garage' }],
     colors: [{ id: 'color-1', name: 'Blue', value: '#3B82F6' }],
-    tags: [{ id: 'label-1', name: 'Tools', colour: '#AABBCC' }],
+    tags: [{ id: 'label-1', name: 'Tools', color: '#AABBCC' }],
     ...overrides
   };
 }
@@ -99,7 +99,7 @@ describe('container detail route', () => {
       expect(mocks.api.updateContainer).toHaveBeenCalledWith('container-1', {
         name: 'Updated Garage Box 3',
         description: 'Camping gear',
-        colour: '#3B82F6',
+        color: '#3B82F6',
         room_id: 'room-1',
         tag_ids: ['label-1']
       });
@@ -152,7 +152,7 @@ describe('container detail route', () => {
       expect(mocks.api.updateContainer).toHaveBeenLastCalledWith('container-1', {
         name: 'Garage Box 3',
         description: 'Camping gear',
-        colour: '#3B82F6',
+        color: '#3B82F6',
         room_id: 'room-1',
         tag_ids: ['label-1']
       });
@@ -179,7 +179,7 @@ describe('container detail route', () => {
       expect(mocks.api.updateContainer).toHaveBeenLastCalledWith('container-1', {
         name: 'Garage Box 3',
         description: 'Camping gear',
-        colour: '#3B82F6',
+        color: '#3B82F6',
         room_id: null,
         tag_ids: ['label-1']
       });
@@ -616,7 +616,7 @@ describe('container detail route', () => {
     expect(screen.getByAltText('Inside bin')).toBeInTheDocument();
   });
 
-  test('keeps the image when deletion is cancelled', async () => {
+  test('keeps the image when deletion is canceled', async () => {
     const container = buildContainer();
 
     mocks.api.updateContainer.mockResolvedValue(container);
@@ -698,7 +698,7 @@ describe('container detail route', () => {
       expect(mocks.api.updateContainer).toHaveBeenCalledWith('container-1', {
         name: 'Garage Box 3',
         description: 'Repacked gear',
-        colour: '#3B82F6',
+        color: '#3B82F6',
         room_id: 'room-1',
         tag_ids: ['label-1']
       });

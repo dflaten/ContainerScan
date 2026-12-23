@@ -195,7 +195,7 @@
 
             <div class="print-sheet">
               {#each page as container}
-                <article class="print-tile" style="--print-tile-colour: #FFFFFF;">
+                <article class="print-tile" style="--print-tile-color: #FFFFFF;">
                   <header class="print-tile-header">
                     <span class="print-tile-code">{container.code}</span>
                   </header>

@@ -97,29 +97,29 @@ class ColorRead(APIModel):
     created_at: datetime
 
 
-class ContainerColourMixin(BaseModel):
-    """Shared validation for the single container colour field."""
+class ContainerColorMixin(BaseModel):
+    """Shared validation for the single container color field."""
 
     @classmethod
-    def validate_colour(cls, value: str) -> str:
-        """Normalize and validate a container colour value.
+    def validate_color(cls, value: str) -> str:
+        """Normalize and validate a container color value.
 
         Args:
-            value: Raw colour value from the request payload.
+            value: Raw color value from the request payload.
 
         Returns:
-            str: The normalized uppercase hex colour.
+            str: The normalized uppercase hex color.
 
         Raises:
-            ValueError: If the value is not a valid six-digit hex colour.
+            ValueError: If the value is not a valid six-digit hex color.
         """
         normalized = value.strip().upper()
         if len(normalized) != 7 or normalized[0] != "#":
-            raise ValueError("Colour must be a hex value like #FF5733.")
+            raise ValueError("Color must be a hex value like #FF5733.")
 
         hex_digits = normalized[1:]
         if any(char not in "0123456789ABCDEF" for char in hex_digits):
-            raise ValueError("Colour must be a hex value like #FF5733.")
+            raise ValueError("Color must be a hex value like #FF5733.")
 
         return normalized
 
@@ -147,12 +147,12 @@ class TagRead(APIModel):
 TagBase = NamedResourceBase
 
 
-class ContainerCreate(ContainerColourMixin):
+class ContainerCreate(ContainerColorMixin):
     """Request schema for creating a container shell before documentation is complete."""
 
     name: str | None = None
     description: str = ""
-    colour: str = "#3B82F6"
+    color: str = "#3B82F6"
     room_id: uuid.UUID | None = None
     label_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
@@ -186,11 +186,11 @@ class ContainerCreate(ContainerColourMixin):
         """
         return value.strip()
 
-    @field_validator("colour")
+    @field_validator("color")
     @classmethod
-    def normalize_container_colour(cls, value: str) -> str:
-        """Normalize and validate the single container colour choice."""
-        return ContainerColourMixin.validate_colour(value)
+    def normalize_container_color(cls, value: str) -> str:
+        """Normalize and validate the single container color choice."""
+        return ContainerColorMixin.validate_color(value)
 
     @field_validator("tag_ids")
     @classmethod
@@ -206,12 +206,12 @@ class ContainerCreate(ContainerColourMixin):
         return self
 
 
-class ContainerUpdate(ContainerColourMixin):
+class ContainerUpdate(ContainerColorMixin):
     """Request schema for updating mutable container metadata."""
 
     name: str
     description: str = ""
-    colour: str = "#3B82F6"
+    color: str = "#3B82F6"
     room_id: uuid.UUID | None = None
     label_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
@@ -231,11 +231,11 @@ class ContainerUpdate(ContainerColourMixin):
         """Trim container description text."""
         return value.strip()
 
-    @field_validator("colour")
+    @field_validator("color")
     @classmethod
-    def normalize_update_container_colour(cls, value: str) -> str:
-        """Normalize and validate the single container colour choice."""
-        return ContainerColourMixin.validate_colour(value)
+    def normalize_update_container_color(cls, value: str) -> str:
+        """Normalize and validate the single container color choice."""
+        return ContainerColorMixin.validate_color(value)
 
     @field_validator("tag_ids")
     @classmethod
@@ -290,7 +290,7 @@ class ContainerRead(APIModel):
     code: str
     name: str
     description: str
-    colour: str
+    color: str
     room_id: uuid.UUID | None
     label_id: uuid.UUID | None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
@@ -306,7 +306,7 @@ class PrintSheetContainerRead(APIModel):
     id: uuid.UUID
     code: str
     name: str
-    colour: str
+    color: str
     room_id: uuid.UUID | None
     label_id: uuid.UUID | None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
@@ -326,7 +326,7 @@ class DraftPrintLabelRead(BaseModel):
     id: uuid.UUID
     code: str
     name: str
-    colour: str = "#3B82F6"
+    color: str = "#3B82F6"
     room_id: uuid.UUID | None = None
     label_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
@@ -386,7 +386,7 @@ class ScanContainerRead(APIModel):
     code: str
     name: str
     description: str
-    colour: str
+    color: str
     room: ScanRoomRead | None
     label: ScanTagRead | None
     tags: list[ScanTagRead] = Field(default_factory=list)

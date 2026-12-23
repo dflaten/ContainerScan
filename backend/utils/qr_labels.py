@@ -22,7 +22,7 @@ def render_qr_label_png(
     container_code: str,
     container_name: str,
     room_name: str,
-    label_colour: str,
+    label_color: str,
 ) -> bytes:
     """Render one print-ready QR label tile as PNG bytes."""
     import qrcode
@@ -32,7 +32,7 @@ def render_qr_label_png(
     qr_image = qrcode.make(scan_url).convert("RGB")
     qr_image = qr_image.resize((420, 420), Image.Resampling.NEAREST)
 
-    canvas = Image.new("RGB", (900, 560), _normalize_hex_colour(label_colour))
+    canvas = Image.new("RGB", (900, 560), _normalize_hex_color(label_color))
     draw = ImageDraw.Draw(canvas)
 
     qr_left = 48
@@ -44,7 +44,7 @@ def render_qr_label_png(
     header_font = _load_font(size=86, bold=True)
     title_font = _load_font(size=44, bold=True)
     body_font = _load_font(size=34, bold=False)
-    text_fill = _pick_text_colour(label_colour)
+    text_fill = _pick_text_color(label_color)
 
     text_left = 560
     header_top = 82
@@ -102,20 +102,20 @@ def _load_font(*, size: int, bold: bool) -> ImageFont.BaseImageFont:
     return ImageFont.load_default()
 
 
-def _normalize_hex_colour(colour: str) -> str:
-    """Normalize a label colour to an uppercase `#RRGGBB` string."""
-    normalized = colour.strip().upper()
+def _normalize_hex_color(color: str) -> str:
+    """Normalize a label color to an uppercase `#RRGGBB` string."""
+    normalized = color.strip().upper()
     if len(normalized) != 7 or not normalized.startswith("#"):
-        raise ValueError("Label colour must use #RRGGBB format.")
+        raise ValueError("Label color must use #RRGGBB format.")
     hex_digits = normalized[1:]
     if any(char not in "0123456789ABCDEF" for char in hex_digits):
-        raise ValueError("Label colour must use #RRGGBB format.")
+        raise ValueError("Label color must use #RRGGBB format.")
     return normalized
 
 
-def _pick_text_colour(colour: str) -> str:
+def _pick_text_color(color: str) -> str:
     """Choose black or white text for strong contrast against the label background."""
-    normalized = _normalize_hex_colour(colour)
+    normalized = _normalize_hex_color(color)
     red = int(normalized[1:3], 16)
     green = int(normalized[3:5], 16)
     blue = int(normalized[5:7], 16)

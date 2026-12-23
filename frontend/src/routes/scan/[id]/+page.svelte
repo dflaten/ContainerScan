@@ -5,8 +5,8 @@
   let currentScanImage = null;
   let lightboxImage = null;
 
-  function labelColour() {
-    return data.container?.colour ?? '#4A7560';
+  function labelColor() {
+    return data.container?.color ?? '#4A7560';
   }
 
   function goToPreviousImage() {
@@ -54,7 +54,7 @@
     </article>
   </section>
 {:else}
-  <section class="scan-shell" style={`--scan-accent: ${labelColour()};`}>
+  <section class="scan-shell" style={`--scan-accent: ${labelColor()};`}>
     <article class="scan-card">
       <header class="scan-header">
         <span class="scan-code">{data.container.code}</span>

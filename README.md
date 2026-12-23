@@ -25,8 +25,8 @@ Each container gets a permanent code and a printable QR label. Scan a label with
 | --- | --- | --- |
 | 🧠 | App | LAN-only container inventory and QR label manager |
 | 🛠 | Stack | FastAPI (Python 3.14, `uv`) + SvelteKit + PostgreSQL 19 |
-| 🏷 | Labels | Six-label print sheets, permanent `AA-BB` container codes, and colour backgrounds |
-| 📦 | Containers | Rooms, tags, colours, descriptions, and captioned/ordered photos |
+| 🏷 | Labels | Six-label print sheets, permanent `AA-BB` container codes, and color backgrounds |
+| 📦 | Containers | Rooms, tags, colors, descriptions, and captioned/ordered photos |
 | 🔎 | Search | Full-text search plus room and tag filters, or exact code lookup |
 | 📱 | Scan view | Mobile scan page and full-size photo viewer served through Nginx |
 | 🧪 | Validation | Backend `pytest`, frontend `vitest`, and production builds |
@@ -60,8 +60,8 @@ HomeIndex currently supports:
 
 - Generating and printing new sheets of six QR labels, saving the containers before printing
 - Browsing a dashboard with full-text search, advanced room/tag filters, pending labels, and documented containers
-- Managing rooms, tags, and colour options
-- Editing containers in a three-step flow: name/description, room/tags/colour, and images
+- Managing rooms, tags, and color options
+- Editing containers in a three-step flow: name/description, room/tags/color, and images
 - Uploading photos, selecting a primary photo, editing captions, and ordering images
 - Scanning a QR label to open the read-only mobile view with a link to edit container details
 - Looking up containers by their code
