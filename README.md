@@ -2,7 +2,7 @@
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Docker%20Compose-2496ed" />
-  <img alt="Backend" src="https://img.shields.io/badge/backend-FastAPI%20%2B%20uv-009688" />
+  <img alt="Backend" src="https://img.shields.io/badge/backend-FastAPI-009688" />
   <img alt="Frontend" src="https://img.shields.io/badge/frontend-SvelteKit-ff3e00" />
   <img alt="Database" src="https://img.shields.io/badge/database-PostgreSQL%2019-4169e1" />
   <img alt="Tests" src="https://img.shields.io/badge/tests-pytest%20%2B%20vitest-16a34a" />
@@ -24,7 +24,7 @@ Each container gets a permanent code and a printable QR label. Scan a label with
 | Icon | Item | Details |
 | --- | --- | --- |
 | 🧠 | App | LAN-only container inventory and QR label manager |
-| 🛠 | Stack | FastAPI (Python 3.14, `uv`) + SvelteKit + PostgreSQL 19 |
+| 🛠 | Stack | FastAPI (Python 3.14) + SvelteKit + PostgreSQL 19 |
 | 🏷 | Labels | Six-label print sheets, permanent `AA-BB` container codes, and color backgrounds |
 | 📦 | Containers | Rooms, tags, colors, descriptions, and captioned/ordered photos |
 | 🔎 | Search | Full-text search plus room and tag filters, or exact code lookup |
